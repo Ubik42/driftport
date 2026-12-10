@@ -1,8 +1,9 @@
-// 程序化建筑插画：按 suit + defId 哈希组合屋顶、塔、窗、旗、浮岛底座。
+// 建筑插画入口：已知 defId 用 buildings/ 下的专属插画；未知 defId 回退到按 suit + defId 哈希组合的程序化建筑。
 import type { ReactNode } from 'react';
 import type { Suit } from '../engine/types';
 import { GOLD, INK, SUIT_COLORS, WINDOW_GLOW, hashString, seededRandom, useSvgId, type SizeProp } from './palette';
-import { CloudPuff, CloudSea, DistantIsle, FloatingIsland, SkyBackdrop } from './scenery';
+import { ArtFrame, CloudPuff, CloudSea, DistantIsle, FloatingIsland, SkyBackdrop } from './scenery';
+import { BUILDING_DRAW } from './buildings';
 import { MarvelArt, MARVEL_IDS } from './MarvelArt';
 import type { MarvelId } from '../engine/types';
 
@@ -443,7 +444,7 @@ function Building({ defId, suit }: { defId: string; suit: Suit }) {
   );
 }
 
-/** 程序化建筑插画。奇观 defId（等于 MarvelId 或以其结尾）自动改用 MarvelArt。 */
+/** 建筑插画。奇观 defId（等于 MarvelId 或以其结尾）自动改用 MarvelArt；常规建筑按 defId 取专属插画，未知 defId 程序化生成。 */
 export function BuildingArt({ defId, suit, size = 120, bare = false, className, title }: BuildingArtProps) {
   const id = useSvgId('bld');
   if (suit === 'marvel') {
@@ -451,6 +452,14 @@ export function BuildingArt({ defId, suit, size = 120, bare = false, className, 
     if (m) return <MarvelArt id={m as MarvelId} size={size} bare={bare} className={className} title={title} />;
   }
   const seed = hashString(defId);
+  const draw = BUILDING_DRAW[defId];
+  if (draw) {
+    return (
+      <ArtFrame id={id} suit={draw.suit} seed={seed} size={size} bare={bare} className={className} label={title ?? defId}>
+        {draw.render(seed)}
+      </ArtFrame>
+    );
+  }
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={className} role="img" aria-label={title ?? defId} preserveAspectRatio="xMidYMid slice">
       {!bare && <SkyBackdrop id={id} bottom={SKY_BOTTOM[suit]} seed={seed} glow={SUIT_COLORS[suit].base} />}
