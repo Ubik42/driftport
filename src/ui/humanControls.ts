@@ -11,6 +11,8 @@ export interface Control {
   reason?: string;
   action?: Action; // 直接执行
   picker?: 'announce' | 'swap' | 'seize'; // 打开选择弹层
+  /** 视觉层级：primary 金色主按钮，secondary 青色次按钮。 */
+  tone?: 'primary' | 'secondary';
 }
 
 export interface HumanTurnInfo {
@@ -100,6 +102,16 @@ export function computeControls(s: GameState, me: PlayerId, legal: Action[]): Hu
   const et = has('endTurn');
   controls.push({ key: 'endTurn', label: '结束回合', hotkey: 'E', enabled: !!et, action: et, reason: et ? undefined : mainReason() || '当前不可用' });
 
+  // 主次层级：当前步骤推进所需的动作为主按钮，其余为次按钮。
+  const step = t?.step;
+  for (const c of controls) {
+    if (c.key === 'announce') c.tone = step === 'announce' ? 'primary' : 'secondary';
+    else if (c.key === 'takeGold' || c.key === 'drawCards') c.tone = step === 'basic' || !t ? 'primary' : 'secondary';
+    else if (c.key === 'endTurn') c.tone = step === 'main' ? 'primary' : 'secondary';
+    else if (c.key === 'income') c.tone = c.enabled ? 'primary' : 'secondary';
+    else c.tone = 'secondary';
+  }
+
   const buildable = new Map<number, Action>();
   for (const a of legal) if (a.type === 'build') buildable.set(a.uid, a);
 
@@ -140,4 +152,35 @@ export function stepHint(s: GameState, me: PlayerId | null): string {
     announce: '宣告目标', basic: '基础行动', drawKeep: '挑选保留牌', main: '建造 / 能力', cartographerKeep: '织图择留',
   };
   return `${who}（${roleName(t.role)}）：${stepText[t.step] ?? t.step}${t.silenced ? ' · 被雾封' : ''}`;
+}
+
+export interface StepPrompt {
+  /** 是否轮到人类做决定。 */
+  mine: boolean;
+  title: string;
+  detail?: string;
+}
+
+/** 玩家区提示条：告诉人类现在该做什么、或在等谁。 */
+export function stepPrompt(s: GameState, me: PlayerId | null): StepPrompt {
+  const pend = getPending(s);
+  if (!pend) return { mine: false, title: '对局结束', detail: '查看计分面板' };
+  const isMe = me != null && pend.player === me;
+  const name = s.players[pend.player]?.name ?? '';
+  if (pend.phase === 'draft') {
+    if (isMe) return { mine: true, title: '轮到你：选择角色', detail: `你是第 ${s.draft.pickIndex + 1}/${s.draft.pickOrder.length} 位选角` };
+    return { mine: false, title: `等待 ${name} 选角`, detail: `第 ${s.draft.pickIndex + 1}/${s.draft.pickOrder.length} 位` };
+  }
+  const t = s.turn;
+  if (!t) return { mine: false, title: '' };
+  if (!isMe) return { mine: false, title: `等待 ${name} 行动`, detail: `${roleName(t.role)}${t.silenced ? ' · 被雾封' : ''}` };
+  const map: Record<string, [string, string]> = {
+    announce: ['轮到你：宣告目标', t.role === 'mistwalker' ? '选一个角色雾封' : '选一个角色点名收钱'],
+    basic: ['轮到你：选择基础行动', '拿 2 金，或抽牌择留'],
+    drawKeep: ['轮到你：挑选保留的牌', `保留 ${t.keepCount} 张`],
+    cartographerKeep: ['轮到你：织图择留', '保留任意张，弃牌换金'],
+    main: ['轮到你：建造或使用能力', t.buildsLeft > 0 ? `还可建造 ${t.buildsLeft} 座，完成后结束回合` : '建造次数已用完，可结束回合'],
+  };
+  const [title, detail] = map[t.step] ?? ['轮到你', ''];
+  return { mine: true, title, detail: t.silenced ? `${detail} · 你被雾封` : detail };
 }

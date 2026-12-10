@@ -1,0 +1,859 @@
+/* ============ 对局舞台：桌面、席位、星盘、桌上实物 ============ */
+
+.gs {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text);
+}
+.gs .table-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.gs::after {
+  /* 暗角，把视线收向桌面 */
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 75% 70% at 50% 52%, transparent 55%, rgba(3, 5, 14, 0.55) 100%);
+}
+.gs-wide .stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  transform-origin: 0 0;
+}
+.gs .stage-overlay {
+  z-index: 50;
+  pointer-events: none;
+}
+.gs-narrow .stage-overlay {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+}
+.stage-overlay > * {
+  pointer-events: auto;
+}
+.gs-wide .board {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- 议会桌 ---------- */
+.tabletop {
+  position: absolute;
+  pointer-events: none;
+}
+.tabletop > svg,
+.tabletop .tabletop-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 席位 ---------- */
+.gs-wide .seat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.seat {
+  --pc: var(--brass);
+  z-index: 5;
+  width: 316px;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 62px;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 8px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 14px;
+  background: var(--glass);
+  box-shadow: var(--glass-line), var(--lift);
+  transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.seat::before {
+  /* 人设色条 */
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--pc);
+  opacity: 0.85;
+}
+.seat.is-active {
+  box-shadow:
+    inset 0 0 0 2px var(--brass-hi),
+    0 0 0 3px rgba(242, 210, 138, 0.25),
+    0 0 36px rgba(242, 210, 138, 0.45),
+    var(--lift);
+}
+.gs-wide .seat.is-active {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+.seat-ribbon {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f6dc98, #c99a4b);
+  color: #23170a;
+  font: 700 13px/20px var(--serif);
+  letter-spacing: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  z-index: 2;
+}
+.seat-portrait {
+  grid-row: 1;
+  grid-column: 1;
+  width: 78px;
+  height: 78px;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+}
+.seat-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+.seat.is-speaking .seat-portrait {
+  box-shadow: 0 0 0 2px var(--brass-hi), 0 0 18px rgba(242, 210, 138, 0.6);
+}
+.portrait-you {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 35%, #3c4f94, #121a3a);
+  color: var(--brass-hi);
+  font: 700 1.1em var(--serif);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+.seat-portrait .portrait-you {
+  font-size: 30px;
+}
+.seat-main {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.seat-namerow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.seat-name {
+  font: 700 19px/1.2 var(--serif);
+  color: var(--parchment);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seat-title {
+  font-size: 13px;
+  color: var(--mist);
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seat-keymark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f6dc98, #c99a4b 60%, #7d5a22);
+  color: #2a1d12;
+  font: 700 12px/1 var(--serif);
+  box-shadow: 0 0 10px rgba(242, 210, 138, 0.6);
+}
+.seat-stats {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.stat b {
+  font: 800 26px/1 var(--font);
+  color: var(--parchment);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.stat-gold b {
+  color: var(--brass-hi);
+}
+.stat-hand b {
+  font-size: 22px;
+}
+.seat-role {
+  grid-row: 1;
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  position: relative;
+}
+.seat-role-badge,
+.seat-role-back {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.seat-role-badge svg {
+  width: 100%;
+  height: 100%;
+}
+.seat-role-badge.is-peek {
+  opacity: 0.7;
+  outline: 2px dashed var(--brass);
+  outline-offset: 2px;
+}
+.seat-role-back {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(45deg, #1b2654 0 6px, #18224a 6px 12px);
+  box-shadow: inset 0 0 0 2px var(--brass-lo);
+  color: var(--brass);
+  font: 700 22px var(--serif);
+}
+.seat-role-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--parchment);
+  white-space: nowrap;
+}
+.seat-role-fog {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #4b3a7a;
+  color: #e6dcff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.seat-role-badge.is-fog {
+  box-shadow: 0 0 14px rgba(160, 90, 216, 0.8);
+}
+.seat-city {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  background: rgba(5, 8, 20, 0.45);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.seat-citycount {
+  margin-left: auto;
+  font: 700 14px var(--font);
+  color: var(--mist);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.seat-citycount.is-done {
+  color: var(--brass-hi);
+}
+.seat.is-done .seat-city {
+  box-shadow: inset 0 0 0 1px var(--brass-hi), 0 0 14px rgba(242, 210, 138, 0.35);
+}
+
+/* ---------- 城区小建筑块（插画 5:4） ---------- */
+.ctile,
+.ctile-empty {
+  flex: none;
+  width: 32px;
+  height: 36px;
+  border-radius: 5px;
+  position: relative;
+}
+.ctile {
+  overflow: hidden;
+  background: var(--night-1);
+  box-shadow: inset 0 0 0 1.5px var(--suit), 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.ctile::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--suit);
+  z-index: 1;
+}
+.ctile.is-marvel {
+  box-shadow: inset 0 0 0 1.5px var(--suit), 0 0 8px rgba(164, 107, 224, 0.7);
+}
+.ctile-art {
+  position: absolute;
+  left: 1.5px;
+  right: 1.5px;
+  top: 3px;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+}
+.ctile-art svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.ctile-cost {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  min-width: 14px;
+  height: 13px;
+  padding: 0 2px;
+  border-radius: 7px;
+  background: rgba(7, 11, 26, 0.9);
+  color: var(--brass-hi);
+  font: 700 11px/13px var(--font);
+  text-align: center;
+  z-index: 1;
+}
+.ctile-empty {
+  border: 1.5px dashed rgba(201, 154, 75, 0.35);
+  background: rgba(201, 154, 75, 0.04);
+}
+.ctile-big,
+.ctile-empty-big {
+  width: 64px;
+  height: 76px;
+  border-radius: 8px;
+}
+.ctile-big .ctile-art {
+  left: 2px;
+  right: 2px;
+  top: 4px;
+}
+.ctile-big .ctile-cost {
+  top: 6px;
+  left: 4px;
+  right: auto;
+  bottom: auto;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.ctile-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  background: rgba(7, 11, 26, 0.92);
+  color: var(--parchment);
+  font: 600 11px/20px var(--serif);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ctile-empty-big {
+  display: grid;
+  place-items: center;
+  color: rgba(201, 154, 75, 0.4);
+  font: 700 16px var(--serif);
+}
+
+/* ---------- 人类城区（桌沿近侧） ---------- */
+.gs-wide .hcity {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+}
+.hcity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 8px;
+  border-radius: 14px;
+  background: rgba(7, 11, 26, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(201, 154, 75, 0.3);
+  transition: box-shadow 0.2s, background 0.2s;
+}
+.hcity.can-drop {
+  box-shadow: inset 0 0 0 1.5px rgba(242, 210, 138, 0.7), 0 0 22px rgba(242, 210, 138, 0.25);
+}
+.hcity.is-over {
+  background: rgba(242, 210, 138, 0.14);
+}
+.hcity-label {
+  font-size: 13px;
+  color: var(--mist);
+  white-space: nowrap;
+}
+.hcity-label b {
+  color: var(--brass-hi);
+  font-size: 16px;
+}
+.hcity-hint {
+  margin-left: 10px;
+  color: var(--brass-hi);
+}
+.hcity-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* ---------- 星盘钟序盘 ---------- */
+.gs-wide .dial {
+  position: absolute;
+}
+.dial {
+  z-index: 4;
+  aspect-ratio: 1;
+}
+.dial-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dial-pointer {
+  position: absolute;
+  left: calc(50% - 7px);
+  top: 24%;
+  width: 14px;
+  height: 26%;
+  transform-origin: 50% 100%;
+  z-index: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.dial-pointer svg {
+  width: 100%;
+  height: 100%;
+}
+.dial-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  text-align: center;
+  background: radial-gradient(circle at 50% 35%, #1d2b55, #0a1024 80%);
+  box-shadow: inset 0 0 0 2px var(--brass), inset 0 0 0 5px rgba(7, 11, 26, 0.9), inset 0 0 0 6px rgba(201, 154, 75, 0.5), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+.hub-round {
+  font-size: 12px;
+  color: var(--mist);
+  letter-spacing: 1px;
+}
+.hub-big {
+  font: 800 21px/1.15 var(--serif);
+  color: var(--brass-hi);
+  text-shadow: 0 0 12px rgba(242, 210, 138, 0.35);
+}
+.hub-sub {
+  font: 700 14px/1.3 var(--serif);
+  color: var(--parchment);
+}
+.dial-draftnote {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--mist);
+  white-space: nowrap;
+}
+
+.dslot {
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  transition: opacity 0.3s, filter 0.3s, transform 0.3s var(--ease);
+}
+.dslot-badge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.dslot-badge svg {
+  width: 100%;
+  height: 100%;
+}
+.dslot-order {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #f6dc98, #c99a4b 60%, #7d5a22);
+  color: #23170a;
+  font: 800 14px/1 Georgia, var(--serif);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.dslot-name {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  transform: translateX(-50%);
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(7, 11, 26, 0.82);
+  font: 700 13px/18px var(--serif);
+  color: var(--parchment);
+  white-space: nowrap;
+}
+.dslot.is-current {
+  transform: translate(-50%, -50%) scale(1.16);
+  z-index: 4;
+}
+.dslot.is-current .dslot-name {
+  background: linear-gradient(180deg, #f6dc98, #c99a4b);
+  color: #23170a;
+}
+.dslot-halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 210, 138, 0.6), rgba(242, 210, 138, 0.15) 55%, transparent 70%);
+  animation: dp-halo 1.8s ease-in-out infinite alternate;
+}
+@keyframes dp-halo {
+  from {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.dslot.is-passed:not(.is-current) .dslot-badge {
+  filter: saturate(0.45) brightness(0.75);
+}
+.dslot.is-removed .dslot-badge {
+  filter: grayscale(1) brightness(0.45);
+}
+.dslot.is-removed .dslot-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.dslot-removed {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 50%;
+  transform: translateY(-50%) rotate(-18deg);
+  text-align: center;
+  padding: 1px 0;
+  background: rgba(70, 20, 16, 0.92);
+  border-top: 1px solid var(--danger);
+  border-bottom: 1px solid var(--danger);
+  color: #ffd2cc;
+  font: 700 12px/16px var(--serif);
+  letter-spacing: 3px;
+}
+/* 雾环与掮客印记由动效层常驻绘制，这里只保留轻量文字与色调提示 */
+.dslot-state {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  border-radius: 6px;
+  font: 700 11px/16px var(--serif);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.dslot-state.is-fog {
+  background: rgba(58, 42, 102, 0.92);
+  color: #e6dcff;
+}
+.dslot-state.is-broker {
+  background: rgba(110, 20, 50, 0.92);
+  color: #ffd2e0;
+}
+.dslot.is-fog .dslot-name {
+  color: #d8c4ff;
+}
+.dslot.is-broker .dslot-name {
+  color: #ffc4d4;
+}
+.dslot-holder {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--brass-hi), 0 2px 4px rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+}
+.dslot-holder svg {
+  width: 100%;
+  height: 100%;
+}
+.dslot-mine {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--night-1);
+  border: 1.5px dashed var(--brass-hi);
+  color: var(--brass-hi);
+  font: 700 12px var(--serif);
+}
+.dslot.is-mine .dslot-badge {
+  box-shadow: 0 0 0 2px rgba(242, 210, 138, 0.8), 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+.dslot-nobody {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(7, 11, 26, 0.9);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ---------- 桌上实物 ---------- */
+.gs-wide .tobj {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.tobj {
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tobj-label {
+  margin-top: 2px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgba(7, 11, 26, 0.7);
+  font: 600 12px/18px var(--serif);
+  color: var(--mist);
+  letter-spacing: 1px;
+}
+.tobj-bank {
+  width: 128px;
+}
+.tobj-bank > svg {
+  width: 128px;
+  height: 104px;
+}
+.tobj-deck,
+.tobj-discard {
+  width: 80px;
+}
+.dt-deckstack {
+  position: relative;
+  width: 76px;
+  height: 106px;
+}
+.dt-deckcard {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+.tobj-count {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  min-width: 34px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(7, 11, 26, 0.88);
+  box-shadow: inset 0 0 0 1px var(--brass);
+  color: var(--brass-hi);
+  font: 800 17px/24px var(--font);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  z-index: 2;
+}
+.discard-top {
+  transform: rotate(4deg);
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+.discard-top .bcard-city {
+  width: 72px;
+}
+.discard-empty {
+  width: 72px;
+  height: 101px;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(201, 154, 75, 0.4);
+  display: grid;
+  place-items: center;
+  color: rgba(201, 154, 75, 0.5);
+  font: 600 13px var(--serif);
+}
+.tobj-key {
+  width: 54px;
+  height: 54px;
+  padding: 6px;
+  border-radius: 50%;
+  z-index: 7;
+  background: radial-gradient(circle at 40% 35%, #2a3a78, #0e1530 75%);
+  box-shadow: inset 0 0 0 2px var(--brass), 0 0 22px rgba(242, 210, 138, 0.5), 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+.tobj-key svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 气泡（台词 / 思考） ---------- */
+.bubble {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #f4ead2;
+  color: var(--ink);
+  font: 500 14px/1.45 var(--font);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation:
+    dp-bub-in 0.25s var(--ease) both,
+    dp-bub-out 0.45s ease-in calc(var(--ms, 3000ms) - 450ms) forwards;
+}
+.bubble-think {
+  background: #dfe6f8;
+  color: #1b2654;
+  font-style: italic;
+}
+.bubble-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #1b2654;
+  color: #dfe6f8;
+  font-size: 11px;
+  font-style: normal;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+/* 方位类名表示气泡位于席位的哪一侧 */
+.bubble-right {
+  left: calc(100% + 14px);
+  top: 4px;
+  max-width: 190px;
+}
+.bubble-right::after {
+  left: -5px;
+  top: 16px;
+}
+.bubble-left {
+  right: calc(100% + 14px);
+  top: 4px;
+  max-width: 190px;
+}
+.bubble-left::after {
+  right: -5px;
+  top: 16px;
+}
+.bubble-below {
+  top: calc(100% + 12px);
+  left: 24px;
+}
+.bubble-below::after {
+  top: -5px;
+  left: 30px;
+}
+.bubble-above {
+  bottom: calc(100% + 14px);
+  left: 24px;
+}
+.bubble-above::after {
+  bottom: -5px;
+  left: 30px;
+}
+.bubble-above-l,
+.bubble-above-r {
+  bottom: calc(100% + 12px);
+  max-width: 260px;
+}
+.bubble-above-l {
+  left: 0;
+}
+.bubble-above-r {
+  right: 0;
+}
+.bubble-above-l::after {
+  bottom: -5px;
+  left: 40px;
+}
+.bubble-above-r::after {
+  bottom: -5px;
+  right: 40px;
+}
+@keyframes dp-bub-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes dp-bub-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- 观战：没有底部玩家区 ---------- */
+.gs.is-spectate .log-ticker {
+  bottom: 16px;
+}

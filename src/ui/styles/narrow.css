@@ -1,0 +1,136 @@
+/* ============ 窄屏（≤900px）纵向布局：不缩放，自上而下排列 ============ */
+
+.gs-narrow {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.gs-narrow .stage {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  padding-bottom: 16px;
+}
+.gs-narrow .hud-top {
+  position: sticky;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  background: rgba(7, 11, 26, 0.95);
+  box-shadow: 0 1px 0 rgba(201, 154, 75, 0.4);
+}
+.gs-narrow .hud-brand span,
+.gs-narrow .tbtn span,
+.gs-narrow .tbtn-toggle {
+  display: none;
+}
+.gs-narrow .hud-status {
+  order: 3;
+  flex-basis: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.gs-narrow .hud-tools {
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.gs-narrow .board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 10px 0;
+}
+.gs-narrow .seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px 10px;
+  padding-top: 8px;
+}
+.gs-narrow .seat {
+  position: relative;
+  width: auto;
+}
+.gs-narrow .bubble {
+  position: static;
+  grid-row: 3;
+  grid-column: 1 / -1;
+  width: auto;
+  max-width: none;
+  translate: none;
+}
+.gs-narrow .bubble::after {
+  display: none;
+}
+.gs-narrow .centerpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.gs-narrow .dial {
+  position: relative;
+  width: min(100%, 380px);
+}
+.gs-narrow .tobjs {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.gs-narrow .tobj {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+}
+.gs-narrow .hcity {
+  align-self: stretch;
+}
+.gs-narrow .hcity-row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.gs-narrow .hcity-hint {
+  display: block;
+  margin: 0;
+}
+.gs-narrow .band {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.gs-narrow .actions {
+  order: -1;
+}
+.gs-narrow .hand {
+  margin-top: 30px;
+  height: 196px;
+}
+.gs-narrow .log-ticker {
+  display: none;
+}
+.gs-narrow .log-drawer {
+  position: fixed;
+  top: 0;
+  width: min(100%, 380px);
+}
+.gs-narrow .modal-backdrop {
+  position: fixed;
+}
+.gs-narrow .rcard-large {
+  width: 150px;
+}
+.gs-narrow .rcard-large .rcard-art {
+  width: 126px;
+}
+.gs-narrow .rcard-large .rcard-art svg {
+  width: 100%;
+  height: auto;
+}
+.gs-narrow .stage.stage-overlay {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  z-index: 50;
+}

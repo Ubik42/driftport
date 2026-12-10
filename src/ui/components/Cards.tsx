@@ -1,89 +1,79 @@
-import { motion } from 'motion/react';
 import type { DragEvent } from 'react';
 import type { Card, RoleId } from '../../engine/types';
-import { BuildingArt, RolePortrait } from '../adapters/art';
 import { getBuildingDef, ROLE_BY_ID } from '../adapters/engine';
 import { ROLE_FALLBACK, SUIT_COLOR, SUIT_LABEL } from '../labels';
+import { BuildingPicture, CardFrameArt, RoleBadge, RoleCardArt } from './table/art';
 
 function defOf(defId: string) {
   try { return getBuildingDef(defId); } catch { return null; }
 }
 
+const CARD_W = { hand: 118, city: 72, keep: 176 } as const;
+
 interface BuildingCardProps {
   card: Card;
-  size?: 'hand' | 'city' | 'mini';
+  size?: 'hand' | 'city' | 'mini' | 'keep';
   selected?: boolean;
   playable?: boolean;
   disabledReason?: string;
+  /** 兼容旧调用；入场动画统一由 FxLayer 负责。 */
   fresh?: boolean;
   costOverride?: number;
   onClick?: () => void;
   draggable?: boolean;
+  /** 额外提示（显示在卡下方的标签）。 */
+  tag?: string;
 }
 
-export function BuildingCard({ card, size = 'hand', selected, playable, disabledReason, fresh, costOverride, onClick, draggable }: BuildingCardProps) {
+export function buildingTitle(card: Card, reason?: string) {
+  const d = defOf(card.defId);
+  if (!d) return card.defId;
+  return `${d.name}（${SUIT_LABEL[d.suit]}，费用 ${d.cost}）${d.text ? `\n${d.text}` : ''}${reason ? `\n不可建造：${reason}` : ''}`;
+}
+
+/** 城区小建筑块：席位与计分板使用。 */
+export function CityTile({ card, big }: { card: Card; big?: boolean }) {
   const d = defOf(card.defId);
   const suit = d?.suit ?? 'trade';
-  const color = SUIT_COLOR[suit];
+  return (
+    <div data-uid={card.uid} className={`ctile${big ? ' ctile-big' : ''}${d?.marvel ? ' is-marvel' : ''}`} style={{ ['--suit' as string]: SUIT_COLOR[suit] }} title={buildingTitle(card)}>
+      <div className="ctile-art">
+        <BuildingPicture defId={card.defId} size={64} />
+      </div>
+      <span className="ctile-cost">{d?.cost ?? '?'}</span>
+      {big && <span className="ctile-name">{d?.name ?? card.defId}</span>}
+    </div>
+  );
+}
+
+export function BuildingCard({ card, size = 'hand', selected, playable, disabledReason, costOverride, onClick, draggable, tag }: BuildingCardProps) {
+  if (size === 'mini') return <CityTile card={card} />;
+  const d = defOf(card.defId);
+  const suit = d?.suit ?? 'trade';
   const cost = d?.cost ?? 0;
-  const title = d
-    ? `${d.name}（${SUIT_LABEL[suit]}，费用 ${cost}）${d.text ? `\n${d.text}` : ''}${disabledReason ? `\n不可建造：${disabledReason}` : ''}`
-    : card.defId;
   const onDragStart = (e: DragEvent) => {
     e.dataTransfer.setData('text/driftport-card', String(card.uid));
     e.dataTransfer.effectAllowed = 'move';
   };
-  if (size === 'mini') {
-    return (
-      <motion.div
-        className="mini-card"
-        style={{ ['--suit' as string]: color }}
-        title={title}
-        initial={fresh ? { scale: 0.2, opacity: 0, y: -30 } : false}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-      >
-        <span className="mini-cost">{cost}</span>
-        <span className="mini-name">{d?.name ?? card.defId}</span>
-      </motion.div>
-    );
-  }
-  const node = (
-    <motion.div
-      layout
-      className={`bcard bcard-${size}${selected ? ' is-selected' : ''}${playable ? ' is-playable' : ''}${onClick ? ' is-clickable' : ''}${d?.marvel ? ' is-marvel' : ''}`}
-      style={{ ['--suit' as string]: color }}
-      title={title}
-      onClick={onClick}
-      initial={fresh ? { scale: 0.3, opacity: 0, y: -60 } : false}
-      animate={{ scale: 1, opacity: 1, y: 0 }}
-      whileHover={onClick ? { y: -6 } : undefined}
-      transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-    >
-      <div className="bcard-art">
-        <BuildingArt defId={card.defId} />
-      </div>
-      <div className="bcard-cost">
-        {costOverride != null && costOverride !== cost ? (
-          <>
-            <s>{cost}</s>
-            {costOverride}
-          </>
-        ) : (
-          cost
-        )}
-      </div>
-      <div className="bcard-body">
-        <div className="bcard-name">{d?.name ?? card.defId}</div>
-        <div className="bcard-suit">{SUIT_LABEL[suit]}</div>
-        {d?.text && size === 'hand' && <div className="bcard-text">{d.text}</div>}
-      </div>
-    </motion.div>
-  );
-  if (!draggable) return node;
+  const discounted = costOverride != null && costOverride !== cost;
   return (
-    <div className="drag-wrap" draggable onDragStart={onDragStart}>
-      {node}
+    <div
+      data-uid={card.uid}
+      className={`bcard bcard-${size}${selected ? ' is-selected' : ''}${playable ? ' is-playable' : ''}${onClick ? ' is-clickable' : ''}${disabledReason ? ' is-blocked' : ''}${d?.marvel ? ' is-marvel' : ''}`}
+      style={{ ['--suit' as string]: SUIT_COLOR[suit] }}
+      title={buildingTitle(card, disabledReason)}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
+      draggable={draggable}
+      onDragStart={draggable ? onDragStart : undefined}
+    >
+      <CardFrameArt suit={suit} cost={cost} name={d?.name ?? card.defId} width={CARD_W[size]} text={size !== 'city' ? d?.text : undefined}>
+        <BuildingPicture defId={card.defId} size={CARD_W[size]} />
+      </CardFrameArt>
+      {discounted && <span className="bcard-discount" title={`本回合实付 ${costOverride} 金`}>实付 {costOverride}</span>}
+      {tag && <span className="bcard-tag">{tag}</span>}
     </div>
   );
 }
@@ -99,30 +89,29 @@ interface RoleCardProps {
   muted?: boolean;
   note?: string;
   onClick?: () => void;
+  silenced?: boolean;
 }
 
-export function RoleCard({ role, size = 'large', muted, note, onClick }: RoleCardProps) {
+/** 角色卡：large 用于选角（大卡 + 能力全文），small 用于宣告目标。 */
+export function RoleCard({ role, size = 'large', muted, note, onClick, silenced }: RoleCardProps) {
   const info = roleInfo(role);
-  const color = info.suit ? SUIT_COLOR[info.suit] : 'var(--gold)';
+  const color = info.suit ? SUIT_COLOR[info.suit] : 'var(--brass)';
   return (
-    <motion.button
+    <button
       type="button"
-      className={`rcard rcard-${size}${muted ? ' is-muted' : ''}`}
+      className={`rcard rcard-${size}${muted ? ' is-muted' : ''}${onClick ? ' is-pickable' : ''}`}
       style={{ ['--suit' as string]: color }}
       onClick={onClick}
       disabled={!onClick}
-      aria-label={`${info.order} ${info.name}：${info.text}`}
-      whileHover={onClick ? { y: -8, scale: 1.03 } : undefined}
-      whileTap={onClick ? { scale: 0.97 } : undefined}
+      aria-label={`${info.order} ${info.name}：${info.text}${note ? `（${note}）` : ''}`}
+      title={note ? `${info.text}\n${note}` : info.text}
     >
-      <div className="rcard-art">
-        <RolePortrait role={role} />
-      </div>
-      <div className="rcard-order">{info.order}</div>
-      <div className="rcard-name">{info.name}</div>
+      <div className="rcard-art">{size === 'large' ? <RoleCardArt role={role} silenced={silenced} /> : <RoleBadge role={role} silenced={silenced} />}</div>
+      {size === 'small' && <div className="rcard-order">{info.order}</div>}
+      {size === 'small' && <div className="rcard-name">{info.name}</div>}
+      {info.suit && <div className="rcard-suit">{SUIT_LABEL[info.suit]}收入</div>}
       {size === 'large' && <div className="rcard-text">{info.text}</div>}
       {note && <div className="rcard-note">{note}</div>}
-      {size === 'small' && <div className="rcard-tip">{info.text}</div>}
-    </motion.button>
+    </button>
   );
 }
