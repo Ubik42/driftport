@@ -87,6 +87,8 @@ export interface DraftState {
   pickIndex: number;
   /** 每次选择发生时剩余可选牌的数量（公开信息，供推断）。 */
   history: { player: PlayerId; availableCount: number }[];
+  /** 本轮可借潮汐天文台查看面朝下角色的玩家（选角开始时确定）。可选，向后兼容。 */
+  observatorySeer?: PlayerId | null;
 }
 
 export interface TurnState {
@@ -126,6 +128,8 @@ export interface GameState {
   firstCompleter: PlayerId | null;
   rngState: number; // 种子随机数状态（引擎内部推进）
   log: GameEvent[]; // 全量事件（含私密，UI 需过滤）
+  /** 为 true 时 applyAction 不向 log 追加事件（determinize 产出的状态默认开启，供 ISMCTS 提速）。 */
+  logDisabled?: boolean;
 }
 
 // ---------- 动作 ----------
@@ -214,10 +218,18 @@ export interface PlayerView {
     pickOrder: PlayerId[];
     pickIndex: number;
     history: { player: PlayerId; availableCount: number }[];
+    /** 本轮自己选角时看到的可选角色（含自己选中的那张）；尚未选角时为 null。 */
+    seenAtPick?: RoleId[] | null;
   };
   callIndex: number;
   turn: TurnState | null; // 他人回合时 drawn 置空
   silencedRole: RoleId | null;
   brokerTarget: RoleId | null;
   events: GameEvent[]; // 已过滤私密事件
+  /** 弃牌堆张数（公开）。 */
+  discardCount?: number;
+  /** 他人回合中候选牌（turn.drawn）的张数，内容隐藏。 */
+  turnDrawnCount?: number;
+  /** 完成城区所需建筑数。 */
+  targetCity?: number;
 }
