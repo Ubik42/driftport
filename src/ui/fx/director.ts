@@ -534,7 +534,7 @@ function reveal(role: RoleId, player: PlayerId, t0: number, c: Ctx): number {
       });
     }
   });
-  return 1450;
+  return 1200;
 }
 
 function built(e: Extract<GameEvent, { type: 'built' }>, t0: number, c: Ctx): number {

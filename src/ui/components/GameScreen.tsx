@@ -31,7 +31,8 @@ function useDriver() {
     if (!game || paused) return;
     const pend = getPending(game);
     if (!pend || pend.player === humanId) return;
-    const base = pend.phase === 'draft' ? 650 : pend.step === 'basic' || pend.step === 'announce' ? 1000 : 850;
+    // 动画节拍由 aiStep 内部等待；这里只留"思考"停顿，回合内的小决策更短，避免拖沓
+    const base = pend.phase === 'draft' ? 450 : pend.step === 'basic' || pend.step === 'announce' ? 750 : 450;
     const t = setTimeout(aiStep, base / speed);
     return () => clearTimeout(t);
   }, [game, paused, speed, humanId, aiStep]);

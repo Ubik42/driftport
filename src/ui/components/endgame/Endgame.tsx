@@ -28,7 +28,7 @@ const PARTS: { key: keyof ScoreLine; label: string }[] = [
   { key: 'marvels', label: '奇观' },
 ];
 const STEPS = PARTS.length + 2; // 入场 + 4 分项 + 总分
-const TICK = 360;
+const TICK = 260;
 const SEAT_NAMES = ['首席', '次席', '三席', '四席', '五席', '六席'];
 
 /** 已播放过仪式的对局（重新打开计分时不重播）。 */

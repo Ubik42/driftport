@@ -378,16 +378,19 @@ export function impact(at: Pt, color: string, size: number, dur: number, delay =
 // 飘字堆叠：同一锚点短时间内多条飘字向上错开
 const floatStack = new Map<string, { t: number; n: number }>();
 
-/** 数值飘字，放在锚点右上方，避免遮住名字。 */
+/** 数值飘字，放在锚点正下方，避免遮住名字与计数。 */
 export function floatText(key: string, b: Box, text: string, tone: 'gain' | 'loss' | 'card' | 'info', dur: number, delay = 0) {
   const now = performance.now() + delay;
   const st = floatStack.get(key);
   const n = st && now - st.t < 700 ? st.n + 1 : 0;
   floatStack.set(key, { t: now, n });
-  const x = b.right - Math.min(18, b.w * 0.2) + 6;
-  const y = b.top + Math.min(10, b.h * 0.3) - n * 20;
+  // 放在锚点正下方并轻微下沉：席位上方是名字与称号、右侧是手牌数，下方只有城区空槽。
+  const x = b.left + b.w / 2;
+  const below = b.bottom + 12 + n * 20;
+  // 贴近屏幕底边（人类玩家的身份面板）时改放上方
+  const y = below > window.innerHeight - 18 ? b.top - 12 - n * 20 : below;
   const html = `<span>${text}</span>`;
-  const rise = env.reduced ? 0 : 30;
+  const drift = env.reduced ? 0 : 10;
   spawn({
     cls: `dpfx-float dpfx-float-${tone}`,
     html,
@@ -395,10 +398,10 @@ export function floatText(key: string, b: Box, text: string, tone: 'gain' | 'los
     delay,
     easing: 'linear',
     frames: [
-      { transform: `translate(${x}px, ${y}px) translate(0, -50%) scale(${env.reduced ? 1 : 0.7})`, opacity: 0 },
-      { transform: `translate(${x}px, ${y - rise * 0.3}px) translate(0, -50%) scale(${env.reduced ? 1 : 1.08})`, opacity: 1, offset: 0.15 },
-      { transform: `translate(${x}px, ${y - rise * 0.7}px) translate(0, -50%) scale(1)`, opacity: 1, offset: 0.7 },
-      { transform: `translate(${x}px, ${y - rise}px) translate(0, -50%) scale(1)`, opacity: 0 },
+      { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${env.reduced ? 1 : 0.7})`, opacity: 0 },
+      { transform: `translate(${x}px, ${y + drift * 0.3}px) translate(-50%, -50%) scale(${env.reduced ? 1 : 1.08})`, opacity: 1, offset: 0.15 },
+      { transform: `translate(${x}px, ${y + drift * 0.7}px) translate(-50%, -50%) scale(1)`, opacity: 1, offset: 0.7 },
+      { transform: `translate(${x}px, ${y + drift}px) translate(-50%, -50%) scale(1)`, opacity: 0 },
     ],
   });
 }
