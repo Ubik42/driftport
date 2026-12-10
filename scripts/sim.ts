@@ -53,6 +53,7 @@ interface GameResult {
   marvels: string[][];
   illegal: number;
   ms: number[];
+  maxMs: number[];
   decisions: number[];
 }
 
@@ -115,6 +116,7 @@ function playGame(matchup: string, lineup: Seat[], seed: number, o: Opts): GameR
   const roles: RoleId[][] = Array.from({ length: n }, () => []);
   let illegal = 0;
   const ms = new Array<number>(n).fill(0);
+  const maxMs = new Array<number>(n).fill(0);
   const decisions = new Array<number>(n).fill(0);
   for (let step = 0; step < 20000; step++) {
     const pend = getPending(s);
@@ -124,7 +126,9 @@ function playGame(matchup: string, lineup: Seat[], seed: number, o: Opts): GameR
     const view = getView(s, p);
     const t0 = performance.now();
     let a = bots[p].decide(view, legal, ctxs[p]);
-    ms[p] += performance.now() - t0;
+    const dt = performance.now() - t0;
+    ms[p] += dt;
+    if (dt > maxMs[p]) maxMs[p] = dt;
     decisions[p]++;
     const keys = new Set(legal.map(keyOf));
     if (!keys.has(keyOf(a))) {
@@ -143,7 +147,7 @@ function playGame(matchup: string, lineup: Seat[], seed: number, o: Opts): GameR
   }
   const winner = ranks.indexOf(1);
   const marvels = s.players.map((p) => p.city.map((c) => getBuildingDef(c.defId)).filter((d) => d.marvel).map((d) => d.id));
-  return { matchup, lineup, scores, ranks, winner, rounds: s.round, roles, marvels, illegal, ms, decisions };
+  return { matchup, lineup, scores, ranks, winner, rounds: s.round, roles, marvels, illegal, ms, maxMs, decisions };
 }
 
 // ---------------------------------------------------------------- 汇总
@@ -162,21 +166,22 @@ function report(results: GameResult[], o: Opts): void {
   console.log(`基线胜率（随机）= ${pctS(1 / o.players)}；${o.tune ? '调参 ' + o.tune + '；' : ''}hard ${o.hardIters ? o.hardIters + ' 次迭代' : o.hardMs + 'ms'}，master ${o.masterIters ? o.masterIters + ' 次迭代' : o.masterMs + 'ms'}`);
   for (const [m, rs] of byMatch) {
     console.log(`\n--- ${m}（${rs.length} 局）---`);
-    const stat = new Map<Seat, { seats: number; wins: number; score: number; ms: number; dec: number }>();
+    const stat = new Map<Seat, { seats: number; wins: number; score: number; ms: number; dec: number; max: number }>();
     for (const r of rs) {
       r.lineup.forEach((d, i) => {
-        const st = stat.get(d) ?? { seats: 0, wins: 0, score: 0, ms: 0, dec: 0 };
+        const st = stat.get(d) ?? { seats: 0, wins: 0, score: 0, ms: 0, dec: 0, max: 0 };
         st.seats++;
         if (r.winner === i) st.wins++;
         st.score += r.scores[i];
         st.ms += r.ms[i];
         st.dec += r.decisions[i];
+        st.max = Math.max(st.max, r.maxMs[i]);
         stat.set(d, st);
       });
     }
     for (const [d, st] of stat) {
       console.log(
-        `  ${d.padEnd(7)} 席位 ${String(st.seats).padStart(5)}  胜率 ${pctS(st.wins / st.seats).padStart(6)}  平均分 ${(st.score / st.seats).toFixed(1).padStart(5)}  每步 ${(st.ms / Math.max(1, st.dec)).toFixed(1)}ms`,
+        `  ${d.padEnd(7)} 席位 ${String(st.seats).padStart(5)}  胜率 ${pctS(st.wins / st.seats).padStart(6)}  平均分 ${(st.score / st.seats).toFixed(1).padStart(5)}  每步 ${(st.ms / Math.max(1, st.dec)).toFixed(1)}ms（最长 ${st.max.toFixed(0)}ms）`,
       );
     }
     const rounds = rs.reduce((a, r) => a + r.rounds, 0) / rs.length;

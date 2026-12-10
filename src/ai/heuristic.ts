@@ -166,7 +166,6 @@ export function evaluatePicks(view: PlayerView, legal: Action[], ctx: BotContext
     let pBroker = 0;
     let pWarden = 0;
     let oppGain = 0;
-    const nearTake: Record<number, number> = {};
     if (N > 0) {
       for (let i = 0; i < N; i++) {
         const w = sampleWorld(b, ctx.rng, true, r);
@@ -178,7 +177,6 @@ export function evaluatePicks(view: PlayerView, legal: Action[], ctx: BotContext
           if (x === 'broker') pBroker++;
           if (x === 'warden') pWarden++;
           oppGain += (b.prefs[p][ridx(x)] - meanPref[p]) * board.tw(p);
-          if (x === 'engineer') nearTake[p] = (nearTake[p] ?? 0) + 1;
         }
       }
       pMist /= N;
@@ -212,9 +210,12 @@ export function evaluatePicks(view: PlayerView, legal: Action[], ctx: BotContext
     // 终局：对手差一座完成
     if (nearOpp.length && style.lookahead) {
       if (r === 'warden') {
-        const sez = nearOpp.some((o) => o.city.some((c) => getCost(c.defId) <= 3 && c.defId !== 'storm_bastion'));
-        if (sez) {
-          score += 1.2 * Math.max(...nearOpp.map((o) => board.tw(o.id)));
+        // 守望官钟序最后，对方若本轮建成第 7 座就无法再征调；只在对方本轮大概率建不成时有意义
+        const weak = nearOpp.filter(
+          (o) => (o.gold < 2 || o.handCount === 0) && o.city.some((c) => getCost(c.defId) <= 3 && c.defId !== 'storm_bastion'),
+        );
+        if (weak.length) {
+          score += 0.8 * Math.max(...weak.map((o) => board.tw(o.id)));
           notes.push('压制将完成者');
         }
       }

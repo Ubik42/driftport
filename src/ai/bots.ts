@@ -10,7 +10,7 @@ import { updateMemory } from './memory.ts';
 import { ctxStyle } from './personality.ts';
 import type { Bot, BotContext, Difficulty, Thought } from './types.ts';
 
-export const DEFAULT_BUDGET_MS: Record<Difficulty, number> = { easy: 0, normal: 0, hard: 150, master: 600 };
+export const DEFAULT_BUDGET_MS: Record<Difficulty, number> = { easy: 0, normal: 0, hard: 150, master: 550 };
 
 export class RandomBot implements Bot {
   readonly difficulty: Difficulty = 'easy';
@@ -47,7 +47,7 @@ export const SEARCH_TUNING: SearchTuning = {
   c: 0.45,
   priorWeightHard: 0.2,
   priorWeightMaster: 0.12,
-  omniscience: 0.5,
+  omniscience: 0.35,
   extraRoundsPick: 0,
   turnShare: 0.4,
 };
@@ -64,6 +64,7 @@ export class SearchBot implements Bot {
   }
 
   decide(view: PlayerView, legal: Action[], ctx: BotContext): Action {
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     updateMemory(view, ctx.memory);
     const style = ctxStyle(ctx);
     const h = heuristicThought(view, legal, ctx, style);
@@ -84,13 +85,15 @@ export class SearchBot implements Bot {
     // 选角是最关键的决策，给更多预算；回合内小决策用较少预算
     const share = type === 'pickRole' ? 1 : isAnn ? 0.8 : T.turnShare;
     const belief = computeBelief(view, ctx.memory, {});
+    // 预算按整步计：扣除启发式与信念推断已用时间，保证主线程单步不超过预算
+    const used = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     // 启发式分数 -> 先验（0..1）
     const hs = h.scores?.map((x) => x.score) ?? legal.map(() => 0);
     const lo = Math.min(...hs);
     const hi = Math.max(...hs);
     const prior = hs.map((x) => (hi > lo ? (x - lo) / (hi - lo) : 0.5));
     const res = ismcts(view, legal, belief, ctx.rng, {
-      timeMs: budget * share,
+      timeMs: Math.max(5, budget * share - used),
       maxIterations: ctx.iterationBudget ? Math.max(8, Math.round(ctx.iterationBudget * share)) : undefined,
       maxDepth: master ? T.depthMaster : T.depthHard,
       c: T.c,
