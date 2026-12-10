@@ -1,7 +1,8 @@
 {
   "name": "driftport",
+  "description": "浮港议会：原创暗选角色与城市建造的网页桌游，带 AI 对手 NPC",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -25,5 +26,11 @@
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ubik42/driftport.git"
+  },
+  "homepage": "https://ubik42.github.io/driftport/"
 }

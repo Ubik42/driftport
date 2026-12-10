@@ -77,6 +77,16 @@ export function Hints() {
     if (screen !== 'game') setShown(null);
   }, [screen]);
 
+  // 触发条件失效时（终局、不再轮到自己）立即收起，避免提示残留在别的画面上
+  useEffect(() => {
+    if (!shown || !game) return;
+    const mine =
+      shown === 'draft'
+        ? game.phase === 'draft' && game.draft.pickOrder[game.draft.pickIndex] === humanId
+        : game.phase === 'action' && game.turn?.player === humanId;
+    if (game.phase === 'gameOver' || !mine) setShown(null);
+  }, [game, humanId, shown]);
+
   const h = shown ? HINTS[shown] : null;
   return (
     <div className="dp-hints" aria-live="polite">
