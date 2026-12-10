@@ -1,6 +1,6 @@
 // NPC 对手肖像，npc_1..npc_8，mood 改变表情。
 import type { ReactNode } from 'react';
-import { GOLD, INK, SUIT_COLORS, useSvgId, type SizeProp } from './palette';
+import { GOLD, INK, useSvgId, type SizeProp } from './palette';
 
 export type NpcMood = 'neutral' | 'happy' | 'angry' | 'smug';
 
@@ -30,6 +30,8 @@ interface FaceSpec {
   blush?: string;
   /** 眼睑颜色（得意时半闭眼），通常等于肤色。 */
   lid?: string;
+  /** 平静时眉头内侧下压量（皱眉人设）。 */
+  browTilt?: number;
 }
 
 /** 通用五官：眉、眼、口随心情变化。 */
@@ -55,7 +57,8 @@ function Face({ s, mood }: { s: FaceSpec; mood: NpcMood }) {
   } else if (mood === 'smug') {
     out.push(<path key="b" d={`M${lx - bw} ${by + 0.6} L${lx + bw} ${by + 0.8} M${rx - bw} ${by - 0.4} Q${rx} ${by - 3} ${rx + bw} ${by - 1.6}`} fill="none" stroke={brow} strokeWidth={1.4} strokeLinecap="round" />);
   } else {
-    out.push(<path key="b" d={`M${lx - bw} ${by} Q${lx} ${by - 0.8} ${lx + bw} ${by + 0.2} M${rx - bw} ${by + 0.2} Q${rx} ${by - 0.8} ${rx + bw} ${by}`} fill="none" stroke={brow} strokeWidth={1.4} strokeLinecap="round" />);
+    const t = s.browTilt ?? 0;
+    out.push(<path key="b" d={`M${lx - bw} ${by - t} Q${lx} ${by - 0.8} ${lx + bw} ${by + 0.2 + t} M${rx - bw} ${by + 0.2 + t} Q${rx} ${by - 0.8} ${rx + bw} ${by - t}`} fill="none" stroke={brow} strokeWidth={1.4 + t * 0.2} strokeLinecap="round" />);
   }
 
   // 眼
@@ -126,237 +129,387 @@ function HeadShape({ skin, cx = 50, cy = 50, rx = 15, ry = 18, ink = '#3a2010' }
   );
 }
 
-function Body({ fill, neck }: { fill: string; neck: string }) {
-  return (
-    <g>
-      <path d="M43 62 L43 76 Q50 80 57 76 L57 62 Z" fill={neck} />
-      <path d="M8 104 C10 84 26 74 50 74 C74 74 90 84 92 104 Z" fill={fill} {...L} />
-    </g>
-  );
-}
-
-// ---------- 8 位 NPC ----------
+// ---------- 8 位 NPC（按 src/content/portrait-briefs.md） ----------
 
 const NPCS: Record<string, NpcDef> = {
-  // 老商妇：灰发高髻、金耳环、披肩
+  // 贾斛：矮胖老人、银白八字胡、金边单片眼镜、低顶毡帽、深棕呢外套金线云纹、三枚戒指、黄铜小秤与钥匙
   npc_1: {
-    name: '老商妇',
-    bg: ['#d99a3a', '#5a3410'],
-    skin: '#c48a5a',
+    name: '贾斛',
+    bg: ['#C9A227', '#4a3608'],
+    skin: '#e6b48e',
     draw: (mood) => (
       <g>
-        <Body fill="#7a2e3a" neck="#b47a4c" />
-        <path d="M18 92 C26 78 40 76 50 86 C60 76 74 78 82 92 L82 104 L18 104 Z" fill={SUIT_COLORS.trade.base} {...L} />
-        <path d="M26 96 L30 92 M36 96 L40 90 M60 90 L64 96 M70 92 L74 96" stroke={SUIT_COLORS.trade.dark} strokeWidth={0.8} />
-        <circle cx={50} cy={20} r={8} fill="#c9c6c0" stroke={GOLD.dark} strokeWidth={0.6} />
-        <path d="M44 18 L58 14" stroke={GOLD.base} strokeWidth={1.2} />
-        <HeadShape skin="#c48a5a" cy={50} rx={15} ry={18} />
-        <path d="M35 46 C34 30 44 26 50 26 C56 26 66 30 65 46 C62 38 58 34 50 34 C42 34 38 38 35 46 Z" fill="#c9c6c0" stroke={GOLD.dark} strokeWidth={0.6} />
-        <Face s={{ lid: '#c48a5a', eyeY: 50, eyeDX: 6, mouthY: 60, mouthW: 7, blush: '#e07a6a', iris: '#4a2a14' }} mood={mood} />
-        <path d="M40 54 l-2 1 M60 54 l2 1 M45 64 Q50 66 55 64" fill="none" stroke="#7a4a2a" strokeWidth={0.6} opacity={0.7} />
-        <path d="M50 51 L48.6 56 L51 56.6" fill="none" stroke="#7a4a2a" strokeWidth={0.8} />
-        <circle cx={35} cy={57} r={3} fill="none" stroke={GOLD.light} strokeWidth={1.3} />
-        <circle cx={65} cy={57} r={3} fill="none" stroke={GOLD.light} strokeWidth={1.3} />
-      </g>
-    ),
-  },
-  // 羽族青年：羽冠、羽面纹、琥珀眼
-  npc_2: {
-    name: '羽族青年',
-    bg: ['#2fb39a', '#0c3d3a'],
-    skin: '#e3d6c4',
-    draw: (mood) => (
-      <g>
-        {[-60, -40, -20, 0, 20, 40, 60].map((a, i) => (
-          <path key={a} d="M50 34 C46 22 47 8 50 2 C53 8 54 22 50 34 Z" fill={i % 2 ? '#3aa7c9' : '#2fb39a'} stroke={GOLD.base} strokeWidth={0.6} transform={`rotate(${a} 50 38)`} />
-        ))}
-        <Body fill="#1d5a6a" neck="#d6c6b0" />
-        {[24, 34, 44, 56, 66, 76].map((x, i) => (
-          <path key={x} d={`M${x} 76 Q${x + 4} 86 ${x + 1} 94 Q${x - 3} 86 ${x} 76 Z`} fill={i % 2 ? '#3aa7c9' : '#5fd1b4'} stroke={GOLD.dark} strokeWidth={0.4} />
-        ))}
-        <HeadShape skin="#e3d6c4" cy={50} rx={14} ry={18} />
-        {/* 羽面纹 */}
-        <path d="M36 46 Q43 41 48 47 Q44 52 37 51 Z M64 46 Q57 41 52 47 Q56 52 63 51 Z" fill="#2c8fb0" opacity={0.8} />
-        <path d="M35 56 l-4 2 l4 0 M65 56 l4 2 l-4 0" fill="#3aa7c9" stroke="#3aa7c9" strokeWidth={0.8} />
-        <Face s={{ lid: '#e3d6c4', eyeY: 48, eyeDX: 6, mouthY: 61, mouthW: 6, iris: '#e3a21a' }} mood={mood} />
-        {/* 喙状鼻 */}
-        <path d="M50 50 L47 56 L50 57.5 L52.5 56 Z" fill="#e6a640" stroke={GOLD.dark} strokeWidth={0.5} />
-      </g>
-    ),
-  },
-  // 机械义眼老匠：光头、红胡、黄铜义眼与肩甲
-  npc_3: {
-    name: '铜眼匠人',
-    bg: ['#b8703e', '#3a1a0a'],
-    skin: '#e0b48c',
-    draw: (mood) => (
-      <g>
-        <g transform="translate(78 24)" opacity={0.3} fill={GOLD.base}>
-          {Array.from({ length: 8 }, (_, i) => (
-            <rect key={i} x={-2} y={-15} width={4} height={5} transform={`rotate(${i * 45})`} />
-          ))}
-          <circle r={11} />
-          <circle r={4} fill="#3a1a0a" />
+        {/* 圆胖身躯 */}
+        <path d="M4 104 C4 80 22 70 50 70 C78 70 96 80 96 104 Z" fill="#5a3a22" {...L} />
+        <path d="M18 92 q4 -4 8 0 q4 -4 8 0 M66 92 q4 -4 8 0 q4 -4 8 0" fill="none" stroke={GOLD.base} strokeWidth={0.9} />
+        <path d="M40 72 L50 88 L60 72" fill="#efe6d0" stroke={GOLD.dark} strokeWidth={0.6} />
+        <circle cx={50} cy={92} r={1.2} fill={GOLD.light} />
+        <circle cx={50} cy={98} r={1.2} fill={GOLD.light} />
+        {/* 黄铜小秤与钥匙 */}
+        <g transform="translate(0 -6)">
+        <g stroke={GOLD.light} strokeWidth={0.8} fill="none">
+          <path d="M70 86 L70 92 M64 92 L76 92 M64 92 L62 97 M64 92 L66 97 M76 92 L74 97 M76 92 L78 97" />
         </g>
-        <Body fill="#4a3a2e" neck="#cfa07a" />
-        <path d="M58 76 C70 72 86 78 90 96 L72 98 C70 88 66 82 58 80 Z" fill={GOLD.copper} {...L} />
-        <path d="M64 80 L84 90 M70 76 L74 94" stroke={GOLD.copperDark} strokeWidth={0.8} />
-        {[[66, 80], [76, 84], [84, 90]].map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={1.2} fill={GOLD.light} />
-        ))}
-        <path d="M54 66 Q62 72 66 80" fill="none" stroke="#8e98ad" strokeWidth={1.6} />
-        <HeadShape skin="#e0b48c" cy={48} rx={16} ry={18} />
-        <path d="M40 34 Q50 28 60 34" fill="none" stroke="#fff" strokeWidth={1} opacity={0.35} />
-        {/* 胡须 */}
-        <path d="M34 50 C34 66 42 74 50 74 C58 74 66 66 66 50 C62 58 58 60 54 60 Q50 58 46 60 C42 60 38 58 34 50 Z" fill="#c4522a" stroke={GOLD.dark} strokeWidth={0.6} />
-        <Face s={{ lid: '#e0b48c', eyeY: 47, eyeDX: 6.5, mouthY: 63, mouthW: 7, iris: '#3a6a8a', browColor: '#c4522a' }} mood={mood} />
-        {/* 义眼 */}
-        <circle cx={56.5} cy={47} r={5.6} fill="#5a3a22" stroke={GOLD.base} strokeWidth={1.4} />
-        {Array.from({ length: 8 }, (_, i) => {
-          const a = (i * Math.PI) / 4;
-          return <circle key={i} cx={56.5 + Math.cos(a) * 5.6} cy={47 + Math.sin(a) * 5.6} r={0.7} fill={GOLD.light} />;
-        })}
-        <circle cx={56.5} cy={47} r={3} fill={mood === 'angry' ? '#ff5a3a' : '#7ff0ff'} />
-        <circle cx={56.5} cy={47} r={1.2} fill="#fff" />
-        <path d="M61 45 L66 42" stroke={GOLD.base} strokeWidth={1.2} />
-        <path d="M50 50 L48.4 55 L51 55.6" fill="none" stroke="#8a5a3a" strokeWidth={0.8} />
+        <path d="M61 97 Q64 99.5 67 97 Z M73 97 Q76 99.5 79 97 Z" fill={GOLD.base} />
+        <g stroke="#cfd4de" strokeWidth={0.8} fill="none">
+          <circle cx={30} cy={90} r={2.2} />
+          <path d="M28.6 91.6 L25 98 M31.4 91.8 L33 98.4 M30 92.2 L30 99" />
+        </g>
+        {/* 戴三枚戒指的手 */}
+        <ellipse cx={40} cy={94} rx={7} ry={5} fill="#e6b48e" stroke="#7a4a2a" strokeWidth={0.6} />
+        <path d="M35 92 L45 92 M35 95 L45 95" stroke="#b07a52" strokeWidth={0.5} />
+        <circle cx={36.5} cy={92} r={1.2} fill={GOLD.light} stroke={GOLD.dark} strokeWidth={0.4} />
+        <circle cx={40} cy={91.6} r={1.3} fill="#d34b5a" stroke={GOLD.base} strokeWidth={0.5} />
+        <circle cx={43.5} cy={92} r={1.2} fill="#4fb6a0" stroke={GOLD.base} strokeWidth={0.5} />
+        </g>
+        {/* 圆脸 */}
+        <HeadShape skin="#e6b48e" cy={52} rx={18} ry={17} />
+        <ellipse cx={37} cy={58} rx={3.4} ry={2} fill="#e07a6a" opacity={0.35} />
+        <ellipse cx={63} cy={58} rx={3.4} ry={2} fill="#e07a6a" opacity={0.35} />
+        <Face s={{ lid: '#e6b48e', eyeY: 50, eyeDX: 6.5, eyeR: 1.7, browGap: 4.6, mouthY: 63.5, mouthW: 6, iris: '#3a2a14', browColor: '#e8e6e0', ink: '#2a1508' }} mood={mood} />
+        <path d="M50 52 Q47.5 57 50 58.5 Q52.5 57 50 52" fill="#d49a72" />
+        {/* 银白八字胡 */}
+        <path d="M50 59.5 C46 58 40 58 36 61 C34 62.5 31 62 30 59 C30 64 36 66 41 63.5 C45 62 48 61.5 50 61.5 C52 61.5 55 62 59 63.5 C64 66 70 64 70 59 C69 62 66 62.5 64 61 C60 58 54 58 50 59.5 Z" fill="#eceae4" stroke={GOLD.dark} strokeWidth={0.5} />
+        {/* 金边单片眼镜 */}
+        <circle cx={56.5} cy={50} r={4.2} fill="#dfefff" fillOpacity={0.18} stroke={GOLD.light} strokeWidth={1.2} />
+        <path d="M60.5 52 Q66 62 64 72" fill="none" stroke={GOLD.light} strokeWidth={0.5} strokeDasharray="1 1" />
+        {/* 低顶毡帽 */}
+        <ellipse cx={50} cy={38} rx={24} ry={4.4} fill="#3a2618" {...L} />
+        <path d="M35 38 Q34 24 50 23 Q66 24 65 38 Z" fill="#4a3020" {...L} />
+        <path d="M35.4 34 Q50 31 64.6 34 L64.8 37 Q50 34.6 35.2 37 Z" fill={GOLD.base} />
       </g>
     ),
   },
-  // 云灵：云体、发光眼、星屑
-  npc_4: {
-    name: '云灵',
-    bg: ['#4a5fd0', '#0c1240'],
-    skin: '#e8f0ff',
+  // 岳铮：方脸、灰寸头、左眉断疤、左臂黄铜义肢、褪色红军大衣、一排勋章、拄铁门闩
+  npc_2: {
+    name: '岳铮',
+    bg: ['#B23A3A', '#3a0c0c'],
+    skin: '#c99a74',
+    draw: (mood) => (
+      <g>
+        {/* 铁门闩手杖 */}
+        <rect x={77} y={30} width={4.4} height={76} rx={1} fill="#5c6274" stroke="#2a2e3a" strokeWidth={0.6} />
+        <rect x={72} y={26} width={14} height={6} rx={1.2} fill="#6c7386" stroke="#2a2e3a" strokeWidth={0.6} />
+        <circle cx={74.5} cy={29} r={0.9} fill="#a8b0c2" />
+        <circle cx={83.5} cy={29} r={0.9} fill="#a8b0c2" />
+        {/* 方肩旧红大衣 */}
+        <path d="M6 104 L8 82 Q10 74 24 72 L76 72 Q90 74 92 82 L94 104 Z" fill="#9a4a42" {...L} />
+        <path d="M42 72 L42 104 M58 72 L58 104" stroke="#7a3430" strokeWidth={1} />
+        <path d="M38 70 L50 80 L62 70 L62 74 L50 84 L38 74 Z" fill="#7a3430" stroke={GOLD.dark} strokeWidth={0.6} />
+        {/* 勋章一排 */}
+        {[26, 31, 36].map((x, i) => (
+          <g key={x}>
+            <rect x={x - 1.6} y={82} width={3.2} height={3} fill={['#3a6ab0', '#e0c050', '#4fa070'][i]} />
+            <circle cx={x} cy={88} r={1.7} fill={GOLD.base} stroke={GOLD.dark} strokeWidth={0.4} />
+          </g>
+        ))}
+        {/* 黄铜机械左臂（观者右侧）握门闩 */}
+        <path d="M66 78 C72 78 76 84 76 92 L80 92 L80 104 L68 104 L68 92 Q66 84 64 82 Z" fill={GOLD.copper} {...L} />
+        <path d="M68 92 L80 92" stroke={GOLD.copperDark} strokeWidth={1} />
+        <circle cx={72} cy={86} r={1.3} fill={GOLD.light} />
+        <rect x={74.6} y={78} width={9} height={6} rx={2} fill={GOLD.base} stroke={GOLD.dark} strokeWidth={0.6} />
+        <path d="M76.5 78 L76.5 84 M79 78 L79 84 M81.5 78 L81.5 84" stroke={GOLD.dark} strokeWidth={0.5} />
+        {/* 方脸 */}
+        <path d="M43 60 L43 72 L57 72 L57 60 Z" fill="#b8896a" />
+        <path d="M34 36 L66 36 L66 58 Q66 68 56 70 L44 70 Q34 68 34 58 Z" fill="#c99a74" stroke="#3a2010" strokeWidth={0.6} strokeOpacity={0.5} />
+        <ellipse cx={34} cy={50} rx={2.4} ry={4} fill="#c99a74" stroke="#3a2010" strokeWidth={0.5} strokeOpacity={0.5} />
+        <ellipse cx={66} cy={50} rx={2.4} ry={4} fill="#c99a74" stroke="#3a2010" strokeWidth={0.5} strokeOpacity={0.5} />
+        {/* 灰色短寸头 */}
+        <path d="M33.6 42 L33.6 34 Q34 27 50 27 Q66 27 66.4 34 L66.4 42 L64 38 L36 38 Z" fill="#8a8c92" stroke="#4a4c52" strokeWidth={0.6} />
+        <Face s={{ lid: '#c99a74', eyeY: 49, eyeDX: 7, eyeR: 1.8, browGap: 4.2, mouthY: 63, mouthW: 8, iris: '#3a2a1a', browColor: '#5a5c62', ink: '#1e1208', browTilt: 1.4 }} mood={mood} />
+        {/* 左眉断疤 */}
+        <path d="M58 41 L55 48" stroke="#7a3a2a" strokeWidth={1.1} strokeLinecap="round" />
+        <path d="M50 51 L48 57 L51.5 57.5" fill="none" stroke="#7a5034" strokeWidth={0.9} />
+        <path d="M40 66 Q50 70 60 66" fill="none" stroke="#9a7050" strokeWidth={0.6} opacity={0.6} />
+      </g>
+    ),
+  },
+  // 柳缈：瘦高、银灰长发半束、珍珠白半面具遮左脸、层层薄纱斗篷、雾灯、诗稿
+  npc_3: {
+    name: '柳缈',
+    bg: ['#8C7BB8', '#241a40'],
+    skin: '#f0dcd0',
     draw: (mood, id) => (
       <g>
         <defs>
-          <radialGradient id={`${id}-cloud`} cx="45%" cy="35%" r="70%">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="1" stopColor="#a9bce8" />
+          <radialGradient id={`${id}-lamp`}>
+            <stop offset="0" stopColor="#e6f6ff" />
+            <stop offset="1" stopColor="#bfe0ff" stopOpacity={0} />
           </radialGradient>
         </defs>
-        {[[18, 24], [80, 18], [86, 46], [14, 52], [70, 30]].map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i % 2 ? 1 : 1.5} fill="#e6f4ff" opacity={0.9} />
-        ))}
-        {/* 上飘的发 */}
-        <path d="M32 40 C26 26 30 12 40 8 C38 18 42 24 46 28 C46 16 52 8 60 6 C56 16 60 22 64 26 C68 18 74 16 78 18 C72 24 70 32 68 40 Z" fill="#c9d8ff" opacity={0.85} stroke="#e6f0ff" strokeWidth={0.6} />
-        <path d="M14 104 C14 92 22 82 30 80 C28 74 36 70 42 74 C46 68 56 68 58 74 C64 70 72 74 70 80 C80 82 86 92 86 104 Z" fill={`url(#${id}-cloud)`} stroke={GOLD.light} strokeWidth={0.8} />
-        <path d="M30 38 C28 28 38 22 44 26 C48 20 58 20 60 26 C68 24 74 32 70 40 C76 46 74 58 66 60 C66 70 56 74 50 70 C44 74 34 70 34 60 C26 58 24 46 30 38 Z" fill={`url(#${id}-cloud)`} stroke={GOLD.light} strokeWidth={0.9} />
-        <Face s={{ lid: '#e8f0ff', eyeY: 48, eyeDX: 7, eyeR: 2.4, mouthY: 59, mouthW: 5, ink: '#3a4a8a', glow: '#3fd6ff', blush: '#9fb6ff' }} mood={mood} />
-        <path d="M44 86 l2 -3 l2 3 l-2 3 Z M56 90 l1.4 -2 l1.4 2 l-1.4 2 Z" fill={GOLD.light} />
+        {/* 后发 */}
+        <path d="M34 40 C30 60 30 80 34 96 L44 96 L44 50 Z M66 40 C70 60 70 80 66 96 L56 96 L56 50 Z" fill="#b9bcc8" stroke="#8a8ea0" strokeWidth={0.6} />
+        {/* 纱斗篷层 */}
+        <path d="M14 106 C18 86 30 74 50 72 C70 74 82 86 86 106 Z" fill="#6a5a94" {...L} />
+        <path d="M10 106 C16 92 26 84 36 80 C30 90 28 98 30 106 Z" fill="#d8d0f0" opacity={0.45} />
+        <path d="M90 106 C84 92 74 84 64 80 C70 90 72 98 70 106 Z" fill="#d8d0f0" opacity={0.45} />
+        <path d="M24 106 C28 92 38 82 50 80 C62 82 72 92 76 106 Z" fill="#e6e0f6" opacity={0.35} />
+        <path d="M44 74 L50 84 L56 74" fill="none" stroke={GOLD.base} strokeWidth={0.8} />
+        {/* 细长脸 */}
+        <path d="M45 62 L45 74 L55 74 L55 62 Z" fill="#e0c8ba" />
+        <HeadShape skin="#f0dcd0" cy={50} rx={12} ry={18} />
+        {/* 半束发顶 */}
+        <path d="M37 46 C36 30 44 27 50 27 C56 27 64 30 63 46 C60 38 56 35 50 35 C44 35 40 38 37 46 Z" fill="#c8ccd8" stroke="#8a8ea0" strokeWidth={0.6} />
+        <path d="M38 44 C35 52 35 60 37 66 L39 48 Z" fill="#c8ccd8" />
+        <ellipse cx={50} cy={27} rx={4} ry={3} fill="#c8ccd8" stroke="#8a8ea0" strokeWidth={0.6} />
+        <path d="M46 28 L54 26" stroke={GOLD.base} strokeWidth={0.9} />
+        <Face s={{ lid: '#f0dcd0', eyeY: 49, eyeDX: 5.4, eyeR: 1.8, mouthY: 60.5, mouthW: 6, iris: '#6a5aa0', ink: '#2a1a30', browColor: '#8a8ea0', blush: '#e8a0b0' }} mood={mood} />
+        <path d="M49.5 51 L48.4 55.5 L50.5 55.8" fill="none" stroke="#c4a094" strokeWidth={0.6} />
+        {/* 珍珠白半面具（遮左脸，观者右侧） */}
+        <path d="M50 31.6 C58 31.6 62.6 38 62.6 46 C62.6 56 60 64 50.4 67.6 Q52 60 50.6 56 Q51.6 50 50 31.6 Z" fill="#f6f2ea" stroke={GOLD.light} strokeWidth={0.9} />
+        <path d="M52.6 49 Q55.4 47 58.2 49 Q55.4 50.6 52.6 49 Z" fill="#1a1030" />
+        <path d="M53 43.6 Q56 42 59 44" fill="none" stroke="#c8b8d8" strokeWidth={0.7} />
+        <circle cx={58} cy={58} r={0.8} fill="#c8b8d8" />
+        {/* 雾灯 */}
+        <circle cx={22} cy={84} r={8} fill={`url(#${id}-lamp)`} opacity={0.8} />
+        <path d="M22 74 L22 78" stroke={GOLD.base} strokeWidth={0.8} />
+        <rect x={18.6} y={78} width={6.8} height={9} rx={2} fill="#dff0ff" stroke={GOLD.base} strokeWidth={0.8} />
+        <path d="M18.6 81 L25.4 81 M18.6 84 L25.4 84" stroke={GOLD.dark} strokeWidth={0.4} />
+        {/* 诗稿 */}
+        <g transform="translate(0 -5) rotate(-14 74 92)">
+          <rect x={66} y={86} width={16} height={10} fill="#f2ead6" stroke={GOLD.base} strokeWidth={0.6} />
+          <rect x={64.6} y={85} width={2.6} height={12} rx={1.3} fill="#9a6a38" />
+          <path d="M69 89 L79 89 M69 91.5 L77 91.5 M69 94 L78 94" stroke="#7a7090" strokeWidth={0.5} />
+        </g>
       </g>
     ),
   },
-  // 女飞行员：红短发、雀斑、飞行帽护目镜、白围巾
-  npc_5: {
-    name: '飞艇驾驶员',
-    bg: ['#e07a5a', '#3a1a4a'],
-    skin: '#f2d2b4',
+  // 闻晷：瘦削老者、白须过胸编细辫、多层黄铜目镜、靛蓝星点长袍、背折叠星盘、手指沾墨
+  npc_4: {
+    name: '闻晷',
+    bg: ['#3B4FA0', '#0c1238'],
+    skin: '#dcb898',
     draw: (mood) => (
       <g>
-        <Body fill="#7a4a2a" neck="#e8c2a0" />
-        <path d="M38 76 L44 96 L50 80 L56 96 L62 76 Z" fill="#5a3218" stroke={GOLD.dark} strokeWidth={0.6} />
-        <path d="M34 74 Q50 84 66 74 Q70 78 64 82 Q50 90 36 82 Q30 78 34 74 Z" fill="#f4f0e6" stroke={GOLD.base} strokeWidth={0.7} />
-        <path d="M64 80 Q76 82 86 74 Q80 84 70 88 Z" fill="#f4f0e6" stroke={GOLD.base} strokeWidth={0.6} />
-        {/* 红发 */}
-        <path d="M32 50 C30 32 40 24 50 24 C62 24 70 32 68 50 L66 62 L60 56 L40 56 L34 62 Z" fill="#c8452a" stroke={GOLD.dark} strokeWidth={0.6} />
-        <HeadShape skin="#f2d2b4" cy={50} rx={14} ry={17} />
-        {/* 飞行帽 */}
-        <path d="M34 44 C34 28 66 28 66 44 Q58 38 50 38 Q42 38 34 44 Z" fill="#8a5a32" stroke={GOLD.base} strokeWidth={0.8} />
-        <path d="M37 40 Q42 38 47 42 Q42 44 38 46 Z" fill="#c8452a" />
-        <path d="M34 34 Q50 28 66 34" fill="none" stroke="#3a2516" strokeWidth={2} />
-        <circle cx={43} cy={33} r={4.6} fill="#a6e2f5" stroke={GOLD.base} strokeWidth={1.3} />
-        <circle cx={57} cy={33} r={4.6} fill="#a6e2f5" stroke={GOLD.base} strokeWidth={1.3} />
-        <path d="M41 31.5 L43.5 30.5 M55 31.5 L57.5 30.5" stroke="#fff" strokeWidth={0.8} strokeLinecap="round" />
-        <Face s={{ lid: '#f2d2b4', eyeY: 49, eyeDX: 6, mouthY: 59.5, mouthW: 6.5, iris: '#3a7a4a', browColor: '#a8341e', blush: '#f08a7a' }} mood={mood} />
-        <g fill="#b8643a" opacity={0.7}>
-          {[[40, 54], [42, 55.5], [44, 54.5], [56, 54.5], [58, 55.5], [60, 54]].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={0.5} />
+        {/* 背后星盘圆环 */}
+        <g transform="translate(50 46)">
+          <circle r={34} fill="none" stroke={GOLD.base} strokeWidth={2.4} />
+          <circle r={30} fill="none" stroke={GOLD.dark} strokeWidth={0.8} />
+          {Array.from({ length: 24 }, (_, i) => (
+            <line key={i} x1={0} y1={-34} x2={0} y2={i % 3 === 0 ? -29 : -31.5} stroke={GOLD.light} strokeWidth={0.7} transform={`rotate(${i * 15})`} />
           ))}
+          <path d="M-34 0 L34 0" stroke={GOLD.dark} strokeWidth={0.8} transform="rotate(-20)" />
         </g>
-        <path d="M50 51 L49 55 L51 55.4" fill="none" stroke="#b07a5a" strokeWidth={0.7} />
-      </g>
-    ),
-  },
-  // 老星学者：深肤、长白须、星纹兜帽、圆镜
-  npc_6: {
-    name: '老星学者',
-    bg: ['#5a73e6', '#10154a'],
-    skin: '#7a4a30',
-    draw: (mood) => (
-      <g>
-        <path d="M22 104 C18 70 24 30 50 20 C76 30 82 70 78 104 Z" fill="#1f2a6e" {...L} />
-        <Body fill="#26338a" neck="#6a3e28" />
-        <HeadShape skin="#7a4a30" cy={50} rx={14} ry={17} ink="#2a1508" />
-        {/* 兜帽前沿 */}
-        <path d="M32 62 C28 40 36 26 50 25 C64 26 72 40 68 62 C66 44 60 34 50 34 C40 34 34 44 32 62 Z" fill="#2a3890" stroke={GOLD.base} strokeWidth={1} />
-        {[[38, 30], [62, 31], [70, 50], [30, 50]].map(([x, y], i) => (
-          <path key={i} d={`M${x} ${y - 2} L${x + 0.6} ${y - 0.6} L${x + 2} ${y} L${x + 0.6} ${y + 0.6} L${x} ${y + 2} L${x - 0.6} ${y + 0.6} L${x - 2} ${y} L${x - 0.6} ${y - 0.6} Z`} fill={GOLD.light} />
+        {/* 靛蓝长袍 */}
+        <path d="M18 106 C20 86 32 76 50 74 C68 76 80 86 82 106 Z" fill="#26338a" {...L} />
+        {[[28, 90], [36, 82], [68, 86], [74, 98], [32, 100], [62, 96]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={0.9} fill="#e8ecf6" />
         ))}
-        {/* 长须 */}
-        <path d="M37 56 C38 78 44 92 50 96 C56 92 62 78 63 56 C60 61 56 62 53 61 Q50 60 47 61 C44 62 40 61 37 56 Z" fill="#eeeeea" stroke={GOLD.dark} strokeWidth={0.5} />
-        <path d="M46 70 Q48 80 50 88 M54 70 Q52 80 50 88" fill="none" stroke="#c9c9c4" strokeWidth={0.6} />
-        <Face s={{ lid: '#7a4a30', eyeY: 49, eyeDX: 6, mouthY: 62, mouthW: 6, iris: '#3a2010', browColor: '#eeeeea', ink: '#1a0c04' }} mood={mood} />
-        <circle cx={44} cy={49} r={4.2} fill="#cfe0ff" fillOpacity={0.15} stroke={GOLD.light} strokeWidth={1} />
-        <circle cx={56} cy={49} r={4.2} fill="#cfe0ff" fillOpacity={0.15} stroke={GOLD.light} strokeWidth={1} />
-        <path d="M48.2 49 L51.8 49" stroke={GOLD.light} strokeWidth={0.8} />
-        <circle cx={36} cy={57} r={1.4} fill={GOLD.light} />
+        <path d="M44 74 L50 82 L56 74" fill="none" stroke="#e8ecf6" strokeWidth={0.9} />
+        {/* 瘦长脸 */}
+        <path d="M45 60 L45 74 L55 74 L55 60 Z" fill="#c8a080" />
+        <HeadShape skin="#dcb898" cy={49} rx={12.5} ry={18} />
+        <path d="M38 40 C40 33 45 31 50 31 C55 31 60 33 62 40" fill="none" stroke="#efeeea" strokeWidth={2.4} strokeLinecap="round" />
+        <path d="M44 38 Q47 36.5 50 38 M50 38 Q53 36.5 56 38" fill="none" stroke="#b08868" strokeWidth={0.5} />
+        <Face s={{ lid: '#dcb898', eyeY: 48, eyeDX: 5.6, eyeR: 1.6, browGap: 5.2, mouthY: 59.5, mouthW: 5, iris: '#2a2a3a', browColor: '#efeeea', ink: '#2a1a10' }} mood={mood} />
+        {/* 多层黄铜目镜 */}
+        <path d="M37.6 48 L62.4 48" stroke="#3a2a1a" strokeWidth={1.2} />
+        <circle cx={44.4} cy={48} r={4.4} fill="#cfe0ff" fillOpacity={0.22} stroke={GOLD.base} strokeWidth={1.4} />
+        <circle cx={55.6} cy={48} r={4.4} fill="#cfe0ff" fillOpacity={0.22} stroke={GOLD.base} strokeWidth={1.4} />
+        {/* 翻起的附加镜片 */}
+        <g>
+          <circle cx={44.4} cy={39} r={3.2} fill="#a8d0ff" fillOpacity={0.5} stroke={GOLD.light} strokeWidth={1} />
+          <circle cx={55.6} cy={37.6} r={2.6} fill="#ffd27a" fillOpacity={0.5} stroke={GOLD.light} strokeWidth={1} />
+          <path d="M44.4 42.2 L44.4 43.6 M55.6 40.2 L55.6 43.6" stroke={GOLD.dark} strokeWidth={0.8} />
+        </g>
+        {/* 白须编细辫过胸 */}
+        <path d="M40 56 C40 62 44 66 50 66 C56 66 60 62 60 56 C57 60 54 61 50 61 C46 61 43 60 40 56 Z" fill="#efeeea" stroke={GOLD.dark} strokeWidth={0.4} />
+        <path d="M47 64 L53 64 L52 96 L48 96 Z" fill="#efeeea" stroke={GOLD.dark} strokeWidth={0.4} />
+        {[70, 76, 82, 88].map((y) => (
+          <path key={y} d={`M47.6 ${y} Q50 ${y + 2.6} 52.4 ${y}`} fill="none" stroke="#b8b8b2" strokeWidth={0.6} />
+        ))}
+        <rect x={47} y={93} width={6} height={2} fill={GOLD.base} />
+        {/* 沾墨手指 */}
+        <ellipse cx={66} cy={89} rx={5.4} ry={4} fill="#dcb898" stroke="#7a5034" strokeWidth={0.5} />
+        <path d="M62 86.6 L62 85 M64.6 85.8 L64.6 84.4 M67.2 85.8 L67.2 84.6" stroke="#1a1a3a" strokeWidth={1.4} strokeLinecap="round" />
       </g>
     ),
   },
-  // 鹿角贵妇：玉色鹿角、黑发高挽、珍珠簪、紫高领
+  // 凌飒：少女、红褐短乱发、护目镜推额上、脸颊机油印、皮夹克肩章、长围巾、扳手罗盘
+  npc_5: {
+    name: '凌飒',
+    bg: ['#E07A2E', '#4a1a08'],
+    skin: '#f2d0b0',
+    draw: (mood) => (
+      <g>
+        {/* 飘起的长围巾 */}
+        <path d="M60 74 C72 70 84 62 96 58 C90 66 92 70 98 72 C86 76 74 80 62 82 Z" fill="#f2e6c8" stroke={GOLD.base} strokeWidth={0.7} />
+        <path d="M76 68 L80 76 M86 64 L88 72" stroke="#d8c09a" strokeWidth={0.7} />
+        {/* 皮夹克 */}
+        <path d="M10 106 C12 86 26 76 50 76 C74 76 88 86 90 106 Z" fill="#7a4424" {...L} />
+        <path d="M50 78 L46 106 M50 78 L54 106" stroke="#4a2614" strokeWidth={0.9} />
+        {/* 肩章 */}
+        <rect x={16} y={80} width={14} height={4} rx={1.4} fill={GOLD.base} stroke={GOLD.dark} strokeWidth={0.5} transform="rotate(-14 23 82)" />
+        <rect x={70} y={80} width={14} height={4} rx={1.4} fill={GOLD.base} stroke={GOLD.dark} strokeWidth={0.5} transform="rotate(14 77 82)" />
+        {/* 围巾领 */}
+        <path d="M36 74 Q50 82 64 74 Q68 78 62 82 Q50 88 38 82 Q32 78 36 74 Z" fill="#f2e6c8" stroke={GOLD.base} strokeWidth={0.7} />
+        {/* 腰间扳手与罗盘 */}
+        <g transform="translate(0 -7) rotate(-30 26 98)">
+          <rect x={24.6} y={92} width={2.8} height={12} fill="#9aa3b5" />
+          <path d="M23 92 Q26 86 29 92 L27.6 92 L26 89.6 L24.4 92 Z" fill="#9aa3b5" />
+        </g>
+        <circle cx={72} cy={91} r={4} fill={GOLD.base} stroke={GOLD.light} strokeWidth={0.8} />
+        <path d="M72 88 L73 91 L72 94 L71 91 Z" fill="#c0392b" />
+        {/* 红褐短乱发 */}
+        <path d="M33 54 C28 40 34 26 50 26 C66 26 72 40 67 54 L64 46 L60 50 L58 40 L52 44 L48 38 L44 44 L40 40 L38 50 L35 46 Z" fill="#9a3a1e" stroke={GOLD.dark} strokeWidth={0.6} />
+        <HeadShape skin="#f2d0b0" cy={52} rx={13.5} ry={16} />
+        <path d="M36.6 46 L40 38 L44 44 L48 37 L52 43 L58 38 L60 45 L64 40 L63.6 48 C60 42 55 40 50 40 C44 40 40 42 36.6 46 Z" fill="#9a3a1e" />
+        <path d="M34 34 L30 30 M66 34 L70 29 M38 28 L36 23" stroke="#9a3a1e" strokeWidth={2} strokeLinecap="round" />
+        {/* 护目镜推在额上 */}
+        <path d="M35 40 Q50 33 65 40" fill="none" stroke="#3a2516" strokeWidth={2.2} />
+        <circle cx={43.6} cy={36.6} r={4.6} fill="#9fe0f2" stroke={GOLD.base} strokeWidth={1.4} />
+        <circle cx={56.4} cy={36.6} r={4.6} fill="#9fe0f2" stroke={GOLD.base} strokeWidth={1.4} />
+        <path d="M41.4 35 L44 33.8 M54.2 35 L56.8 33.8" stroke="#fff" strokeWidth={0.8} strokeLinecap="round" />
+        <Face s={{ lid: '#f2d0b0', eyeY: 50, eyeDX: 5.8, eyeR: 1.9, browGap: 4.4, mouthY: 59.5, mouthW: 7.5, iris: '#5a3a1a', browColor: '#7a2a14', blush: '#f08a6a' }} mood={mood} />
+        {/* 虎牙 */}
+        {mood === 'happy' && <path d="M52.6 59.2 L53.6 61.2 L54.4 59.2 Z" fill="#fff" />}
+        {/* 机油印 */}
+        <path d="M58 56 L64 54.6" stroke="#3a3030" strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
+        <path d="M50 52 L49 55.5 L51 55.8" fill="none" stroke="#c49070" strokeWidth={0.7} />
+      </g>
+    ),
+  },
+  // 檀鸣：矮小老妇、白发盘髻插风铃簪、深笑纹、青绿宽袖袍飘纸符带、颈挂小铜铃、竹制风车杖
+  npc_6: {
+    name: '檀鸣',
+    bg: ['#3A9E8C', '#0a3430'],
+    skin: '#e2b896',
+    draw: (mood) => (
+      <g>
+        {/* 竹风车杖 */}
+        <rect x={19} y={30} width={2.6} height={76} fill="#c9b06a" stroke="#7a6a30" strokeWidth={0.5} />
+        {[44, 60, 76, 92].map((y) => (
+          <line key={y} x1={19} y1={y} x2={21.6} y2={y} stroke="#7a6a30" strokeWidth={0.8} />
+        ))}
+        <g transform="translate(20.3 28) rotate(15)">
+          {[0, 90, 180, 270].map((a, i) => (
+            <path key={a} d="M0 0 L0 -10 Q7 -8 0 0 Z" fill={['#f2e6c8', '#e85a4a', '#f2e6c8', '#4fb6a0'][i]} stroke={GOLD.dark} strokeWidth={0.4} transform={`rotate(${a})`} />
+          ))}
+          <circle r={1.3} fill={GOLD.base} />
+        </g>
+        {/* 纸符带 */}
+        <path d="M70 70 C78 66 86 70 92 62 L94 66 C88 74 80 72 72 76 Z" fill="#f4ecd0" stroke={GOLD.dark} strokeWidth={0.4} />
+        <path d="M30 80 C26 76 24 70 26 62 L29 62 C28 70 30 74 33 77 Z" fill="#f4ecd0" stroke={GOLD.dark} strokeWidth={0.4} />
+        <path d="M80 69 L80 72 M86 67 L86 70" stroke="#c0392b" strokeWidth={0.6} />
+        {/* 宽袖青绿袍（矮小：肩线偏低） */}
+        <path d="M14 106 C16 90 30 80 50 80 C70 80 84 90 86 106 Z" fill="#2f8a78" {...L} />
+        <path d="M14 106 C14 96 20 90 28 88 L32 106 Z M86 106 C86 96 80 90 72 88 L68 106 Z" fill="#4fb6a0" stroke={GOLD.base} strokeWidth={0.6} />
+        <path d="M42 80 L50 90 L58 80" fill="none" stroke="#f2e6c8" strokeWidth={1.4} />
+        {/* 小铜铃串 */}
+        <path d="M40 80 Q50 88 60 80" fill="none" stroke={GOLD.dark} strokeWidth={0.6} />
+        {[42, 46, 50, 54, 58].map((x, i) => (
+          <circle key={x} cx={x} cy={82 + (i === 2 ? 4 : i % 2 ? 3 : 1)} r={1.4} fill={GOLD.copper} stroke={GOLD.light} strokeWidth={0.4} />
+        ))}
+        {/* 小头 */}
+        <path d="M45 66 L45 80 L55 80 L55 66 Z" fill="#d2a684" />
+        {/* 盘髻与风铃簪 */}
+        <circle cx={50} cy={34} r={8} fill="#f0eeea" stroke="#b8b4ac" strokeWidth={0.6} />
+        <path d="M58 30 L68 24" stroke={GOLD.base} strokeWidth={1} />
+        <path d="M66 25 L66 29 M68 24 L68 27.6" stroke={GOLD.dark} strokeWidth={0.4} />
+        <path d="M64.8 29 L67.2 29 L66.8 31 L65.2 31 Z M66.8 27.6 L69.2 27.6 L68.8 29.6 L67.2 29.6 Z" fill={GOLD.base} />
+        <HeadShape skin="#e2b896" cy={55} rx={13} ry={14.5} />
+        <path d="M37 52 C36 42 43 39 50 39 C57 39 64 42 63 52 C60 46 56 44 50 44 C44 44 40 46 37 52 Z" fill="#f0eeea" stroke="#b8b4ac" strokeWidth={0.6} />
+        <Face s={{ lid: '#e2b896', eyeY: 54, eyeDX: 5.4, eyeR: 1.6, browGap: 4, mouthY: 62.5, mouthW: 5, iris: '#3a2a1a', browColor: '#e0ded8', ink: '#2a1508', blush: '#e88a7a' }} mood={mood} />
+        {/* 深笑纹 */}
+        <path d="M41.6 53 l-2.6 -1 M41.6 55 l-2.8 0.6 M58.4 53 l2.6 -1 M58.4 55 l2.8 0.6 M44 59.6 Q44 62 45.4 63.6 M56 59.6 Q56 62 54.6 63.6" fill="none" stroke="#9a6a4a" strokeWidth={0.6} />
+      </g>
+    ),
+  },
+  // 莫钉：魁梧光头、黑络腮胡编两股、皮围裙插钉与卷尺、前臂飞桥刺青、肩扛大铁锤、耳后炭笔
   npc_7: {
-    name: '角冠贵妇',
-    bg: ['#a05ad8', '#2a0f4a'],
-    skin: '#f4e0d6',
+    name: '莫钉',
+    bg: ['#8A6A4A', '#2a1a0c'],
+    skin: '#c08a62',
     draw: (mood) => (
       <g>
-        {/* 鹿角 */}
-        <g fill="none" stroke="#bfe8d6" strokeWidth={2.6} strokeLinecap="round">
-          <path d="M40 30 C36 24 31 21 26 14 M33 23 L25 23 M29.5 18.5 L32 12" />
-          <path d="M60 30 C64 24 69 21 74 14 M67 23 L75 23 M70.5 18.5 L68 12" />
+        {/* 大铁锤（扛在观者左肩） */}
+        <rect x={20} y={36} width={3.4} height={50} rx={1} fill="#8a5a32" stroke="#4a2a14" strokeWidth={0.5} transform="rotate(-18 22 60)" />
+        <g transform="rotate(-18 22 60)">
+          <rect x={11} y={26} width={22} height={11} rx={1.6} fill="#5c6274" stroke="#2a2e3a" strokeWidth={0.7} />
+          <rect x={11} y={26} width={22} height={3} fill="#8a92a6" />
         </g>
-        <g fill="none" stroke="#7fc8a8" strokeWidth={0.8} strokeLinecap="round">
-          <path d="M40 30 C36 24 31 21 26 14 M60 30 C64 24 69 21 74 14" />
-        </g>
-        <Body fill="#5a2a8a" neck="#ead2c4" />
-        <path d="M38 66 L38 78 Q50 84 62 78 L62 66 Q50 72 38 66 Z" fill="#7a3ab0" stroke={GOLD.base} strokeWidth={0.8} />
-        <path d="M30 80 L38 70 L38 80 Z M70 80 L62 70 L62 80 Z" fill="#7a3ab0" stroke={GOLD.base} strokeWidth={0.6} />
-        <circle cx={50} cy={86} r={2.4} fill={GOLD.light} stroke={GOLD.dark} strokeWidth={0.5} />
-        {/* 黑发高挽 */}
-        <path d="M34 50 C30 30 42 22 50 22 C58 22 70 30 66 50 C62 40 58 36 50 36 C42 36 38 40 34 50 Z" fill="#1a1230" stroke={GOLD.dark} strokeWidth={0.6} />
-        <ellipse cx={50} cy={22} rx={9} ry={6} fill="#1a1230" stroke={GOLD.dark} strokeWidth={0.6} />
-        <HeadShape skin="#f4e0d6" cy={51} rx={13.5} ry={17} />
-        <path d="M37 48 C38 38 44 35 50 35 C56 35 62 38 63 48 C60 42 56 40 50 40 C44 40 40 42 37 48 Z" fill="#1a1230" />
-        <circle cx={42} cy={21} r={1.6} fill="#f4f0ff" />
-        <circle cx={58} cy={21} r={1.6} fill="#f4f0ff" />
-        <path d="M58 21 L64 16" stroke={GOLD.light} strokeWidth={0.8} />
-        <Face s={{ lid: '#f4e0d6', eyeY: 50, eyeDX: 5.8, mouthY: 60.5, mouthW: 5.5, iris: '#6a2a9a', ink: '#2a0a2a', blush: '#f0a0b8' }} mood={mood} />
-        <path d="M43 51.8 l-1.5 1 M57 51.8 l1.5 1" stroke="#2a0a2a" strokeWidth={0.6} />
-        <circle cx={57.5} cy={56} r={0.6} fill="#2a0a2a" />
-        <path d="M49 52 L48.6 56 L50.6 56.2" fill="none" stroke="#c49a8a" strokeWidth={0.6} />
+        {/* 宽厚身躯 */}
+        <path d="M2 106 C2 82 20 72 50 72 C80 72 98 82 98 106 Z" fill="#4a3a30" {...L} />
+        {/* 皮围裙 */}
+        <path d="M34 78 L66 78 L68 106 L32 106 Z" fill="#9a6a42" stroke={GOLD.dark} strokeWidth={0.8} />
+        <rect x={38} y={86} width={24} height={9} fill="#7a5032" stroke="#5a3a22" strokeWidth={0.5} />
+        {[41, 44, 47, 50].map((x) => (
+          <path key={x} d={`M${x} 86 L${x} 82 M${x - 1} 82 L${x + 1} 82`} stroke="#b8c0cc" strokeWidth={0.8} />
+        ))}
+        <circle cx={57} cy={90.5} r={3.4} fill="#e8c040" stroke="#5a3a22" strokeWidth={0.6} />
+        <path d="M60.4 90.5 L64 90.5" stroke="#e8c040" strokeWidth={1.4} />
+        {/* 举锤的前臂与飞桥刺青 */}
+        <path d="M12 84 C10 76 14 66 22 62 L30 66 C26 72 24 78 26 86 Z" fill="#c08a62" stroke="#5a3420" strokeWidth={0.6} />
+        <path d="M15 76 Q20 70 26 74 M16 76 L16 79 M20.5 72.4 L20.5 76 M25 73.6 L25 77" fill="none" stroke="#2a4a7a" strokeWidth={0.8} />
+        <ellipse cx={24} cy={62} rx={5} ry={4} fill="#c08a62" stroke="#5a3420" strokeWidth={0.6} />
+        {/* 光头宽脸 */}
+        <path d="M42 62 L42 74 L58 74 L58 62 Z" fill="#a8764e" />
+        <HeadShape skin="#c08a62" cy={48} rx={17} ry={18} />
+        <path d="M40 34 Q48 30 56 33" fill="none" stroke="#fff" strokeWidth={1.2} opacity={0.3} strokeLinecap="round" />
+        {/* 耳后炭笔 */}
+        <rect x={65} y={38} width={2} height={12} rx={0.6} fill="#2a2a2a" transform="rotate(20 66 44)" />
+        {/* 黑络腮胡编两股 */}
+        <path d="M33 46 C33 62 40 70 50 70 C60 70 67 62 67 46 C64 54 60 58 56 58 Q50 56 44 58 C40 58 36 54 33 46 Z" fill="#1e1a18" stroke={GOLD.dark} strokeWidth={0.5} />
+        <path d="M42 66 L46 68 L45 86 L42 86 Z M58 66 L54 68 L55 86 L58 86 Z" fill="#1e1a18" />
+        {[72, 77, 82].map((y) => (
+          <path key={y} d={`M42.4 ${y} L45.6 ${y + 1.6} M54.4 ${y + 1.6} L57.6 ${y}`} stroke="#4a4440" strokeWidth={0.6} />
+        ))}
+        <rect x={42} y={85} width={4} height={2} fill={GOLD.copper} />
+        <rect x={54} y={85} width={4} height={2} fill={GOLD.copper} />
+        <Face s={{ lid: '#c08a62', eyeY: 46, eyeDX: 6.6, eyeR: 1.8, browGap: 4.2, mouthY: 61, mouthW: 7, iris: '#2a1a10', browColor: '#1e1a18', ink: '#1a0c04', browTilt: 0.6 }} mood={mood} />
+        {mood === 'neutral' && <path d="M45 62.4 L46 61.4 M55 62.4 L54 61.4" stroke="#1a0c04" strokeWidth={1} strokeLinecap="round" />}
+        <path d="M50 48 Q47 54 50 55.6 Q53 54 50 48" fill="#a8764e" />
       </g>
     ),
   },
-  // 石肤卫队长：灰蓝石肤、熔金裂纹、伤疤、红肩甲
+  // 黎小满：黑齐耳短发一侧挑染紫红、嘴角痣、叼薄荷草茎、墨绿马甲短披风、铜钱耳坠、半开折扇
   npc_8: {
-    name: '石肤卫队长',
-    bg: ['#d3463b', '#3a0a0a'],
-    skin: '#8a94a8',
+    name: '黎小满',
+    bg: ['#C2417A', '#3a0a24'],
+    skin: '#f2d6c4',
     draw: (mood) => (
       <g>
-        <Body fill="#4a4f60" neck="#7a8498" />
-        <path d="M6 100 C6 84 18 74 34 76 L36 90 C24 88 14 94 6 100 Z M94 100 C94 84 82 74 66 76 L64 90 C76 88 86 94 94 100 Z" fill={SUIT_COLORS.guard.base} {...L} />
-        <path d="M14 90 L30 82 M86 90 L70 82" stroke={GOLD.light} strokeWidth={0.8} />
-        <path d="M32 52 C30 34 38 26 50 26 C62 26 70 34 68 52 L68 58 C68 68 60 72 50 72 C40 72 32 68 32 58 Z" fill="#8a94a8" stroke="#3a3f50" strokeWidth={0.8} />
-        <path d="M33 46 C34 32 66 32 67 46 Q60 38 50 38 Q40 38 33 46 Z" fill="#4a4f60" />
-        {/* 熔金裂纹 */}
-        <path d="M36 60 L40 63 L39 67 M62 36 L58 40 L60 43 M64 60 L61 64" fill="none" stroke="#ffb347" strokeWidth={0.9} strokeLinecap="round" />
-        <path d="M54 42 L60 58" stroke="#5a2a2a" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
-        <Face s={{ lid: '#8a94a8', eyeY: 50, eyeDX: 7, mouthY: 63, mouthW: 9, iris: '#ff8a3a', ink: '#1a1c28', browColor: '#3a3f50' }} mood={mood} />
-        <path d="M50 51 L47.5 57 L52 57.5" fill="none" stroke="#3a3f50" strokeWidth={1} />
-        <path d="M40 68 L41 65 L43 68 M60 68 L59 65 L57 68" fill="#f4f0e6" />
+        {/* 短披风 */}
+        <path d="M8 106 C10 86 24 76 50 75 C76 76 90 86 92 106 Z" fill="#3a4a3a" {...L} />
+        <rect x={16} y={90} width={8} height={7} rx={1} fill="#4a5a4a" stroke={GOLD.dark} strokeWidth={0.5} />
+        <rect x={76} y={90} width={8} height={7} rx={1} fill="#4a5a4a" stroke={GOLD.dark} strokeWidth={0.5} />
+        {/* 墨绿紧身马甲 */}
+        <path d="M34 78 L66 78 L64 106 L36 106 Z" fill="#1f4a3a" stroke={GOLD.base} strokeWidth={0.8} />
+        <path d="M50 80 L50 106" stroke="#0e2a20" strokeWidth={0.8} />
+        {[86, 92, 98].map((y) => (
+          <circle key={y} cx={52.4} cy={y} r={0.9} fill={GOLD.light} />
+        ))}
+        <path d="M42 78 L50 86 L58 78" fill="#f4eee4" stroke={GOLD.dark} strokeWidth={0.5} />
+        {/* 半开折扇 */}
+        <g transform="translate(70 91)">
+          <path d="M0 0 L-6 -20 A21 21 0 0 1 14 -16 Z" fill="#f4e6d0" stroke={GOLD.base} strokeWidth={0.8} />
+          {[-12, 2, 16, 30].map((a) => (
+            <line key={a} x1={0} y1={0} x2={0} y2={-20.8} stroke="#a87a52" strokeWidth={0.5} transform={`rotate(${a})`} />
+          ))}
+          <path d="M-2 -12 Q3 -15 8 -11" fill="none" stroke="#C2417A" strokeWidth={1} />
+          <ellipse cx={1} cy={1} rx={4} ry={3} fill="#f2d6c4" stroke="#a07060" strokeWidth={0.5} />
+        </g>
+        <path d="M45 62 L45 76 L55 76 L55 62 Z" fill="#e2c0aa" />
+        {/* 后发 */}
+        <path d="M33 50 C31 34 40 27 50 27 C60 27 69 34 67 50 L67 62 L33 62 Z" fill="#14121c" stroke={GOLD.dark} strokeWidth={0.6} />
+        <HeadShape skin="#f2d6c4" cy={50} rx={13.5} ry={16.5} />
+        {/* 齐耳短发与挑染 */}
+        <path d="M35 52 C34 36 42 31 50 31 C58 31 66 36 65 52 C62 42 58 40 52 40 L50 44 L48 40 C42 40 37 44 35 52 Z" fill="#14121c" />
+        <path d="M33 50 L33 62 L37 62 L37 52 Z M67 50 L67 62 L63 62 L63 52 Z" fill="#14121c" />
+        <path d="M58 33 C63 36 66 42 66.6 50 L66.6 61 L64 61 L64 50 C63 44 60.6 40 56 38.4 Z" fill="#b0306a" />
+        {/* 铜钱耳坠 */}
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <circle cx={35.4} cy={60 + i * 3.6} r={1.5} fill={GOLD.base} stroke={GOLD.dark} strokeWidth={0.4} />
+            <rect x={34.9} y={59.5 + i * 3.6} width={1} height={1} fill={GOLD.dark} />
+          </g>
+        ))}
+        <Face s={{ lid: '#f2d6c4', eyeY: 49, eyeDX: 5.6, eyeR: 1.8, mouthY: 59.5, mouthW: 6.5, iris: '#2a1a1a', browColor: '#14121c', ink: '#1a0a10', blush: '#f0a0a8' }} mood={mood} />
+        {/* 嘴角痣与薄荷草茎 */}
+        <circle cx={55.6} cy={61.6} r={0.7} fill="#2a1a1a" />
+        <path d="M53 59.6 L66 55" stroke="#5aa860" strokeWidth={1.1} strokeLinecap="round" />
+        <path d="M63 56 Q65 53 67.6 53.6 Q66 56 63 56 Z" fill="#7ac878" />
+        <path d="M50 51 L49 55 L51 55.4" fill="none" stroke="#c49a8a" strokeWidth={0.6} />
       </g>
     ),
   },
@@ -395,7 +548,7 @@ export function NpcPortrait({ id, size = 96, mood = 'neutral', className, title 
       <g clipPath={`url(#${sid}-clip)`}>
         <rect x={0} y={0} width={100} height={100} fill={`url(#${sid}-bg)`} />
         <path d="M0 78 Q25 70 50 76 T100 74 L100 100 L0 100 Z" fill="#fff" opacity={0.06} />
-        <g transform="translate(50 70) scale(1.2) translate(-50 -70)">{def ? def.draw(mood, sid) : <Unknown />}</g>
+        <g transform="translate(50 64) scale(1.12) translate(-50 -64)">{def ? def.draw(mood, sid) : <Unknown />}</g>
       </g>
       <rect x={3} y={3} width={94} height={94} rx={14} fill="none" stroke={GOLD.base} strokeWidth={2} />
       <rect x={1} y={1} width={98} height={98} rx={16} fill="none" stroke={GOLD.dark} strokeWidth={0.8} />
