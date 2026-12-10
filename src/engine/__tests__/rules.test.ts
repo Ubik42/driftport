@@ -124,7 +124,7 @@ describe('角色', () => {
     let s2 = setupAction({ roles: ['broker', 'oracle', 'scholar', 'warden'], gold: [0, 5, 1, 0] });
     s2 = act(s2, { type: 'announceBroker', player: 0, target: 'scholar' });
     s2 = autoUntil(s2, 2);
-    expect(s2.players[2].gold).toBe(0);
+    expect(s2.players[2].gold).toBe(1); // 付清后学者揭示 +1;
 
     let s3 = setupAction({ roles: ['mistwalker', 'broker', 'oracle', 'warden'] });
     s3 = act(s3, { type: 'announceSilence', player: 0, target: 'oracle' });
@@ -142,10 +142,10 @@ describe('角色', () => {
     expect(getPending(s)!.step).toBe('basic');
   });
 
-  it('织图师 (a)：抽 3 保留任意，每弃 1 得 1 金（最多 2）', () => {
+  it('织图师 (a)：抽 3 保留任意，弃牌时得 1 金（最多 1）', () => {
     for (const [keep, gold] of [
-      [0, 2],
-      [1, 2],
+      [0, 1],
+      [1, 1],
       [2, 1],
       [3, 0],
     ]) {
@@ -197,7 +197,7 @@ describe('角色', () => {
     expect(t.keyHolder).toBe(0);
     t = act(t, { type: 'takeGold', player: 0 });
     t = act(t, { type: 'collectIncome', player: 0 });
-    expect(t.players[0].gold).toBe(2 + 3);
+    expect(t.players[0].gold).toBe(2 + 1 + 3);
     expect(types(t, 0)).not.toContain('collectIncome');
   });
 
@@ -216,7 +216,7 @@ describe('角色', () => {
     });
     s = act(s, { type: 'takeGold', player: 0 });
     s = act(s, { type: 'endTurn', player: 0 });
-    expect(s.players[0].gold).toBe(4);
+    expect(s.players[0].gold).toBe(5);
   });
 
   it('风祭司：手牌 0 抽 1；风祠收入；免疫征调（被雾封则不免疫）', () => {
@@ -260,7 +260,7 @@ describe('角色', () => {
     expect(s.players[1].hand.length).toBe(2);
     s = act(s, { type: 'collectIncome', player: 1 });
     expect(s.players[1].hand.length).toBe(4);
-    expect(s.players[1].gold).toBe(0);
+    expect(s.players[1].gold).toBe(1);
 
     let t = setupAction({ roles: ['mistwalker', 'scholar', 'engineer', 'warden'] });
     t = act(t, { type: 'announceSilence', player: 0, target: 'scholar' });
@@ -359,7 +359,7 @@ describe('奇观', () => {
     const s = setupAction({ roles: ['cartographer', 'oracle', 'scholar', 'warden'], cities: [['echo_bell'], [], [], []] });
     expect(s.players[0].gold).toBe(1);
     const t = setupAction({ roles: ['harbormaster', 'oracle', 'scholar', 'warden'], cities: [['echo_bell'], [], [], []] });
-    expect(t.players[0].gold).toBe(0);
+    expect(t.players[0].gold).toBe(1); // 港督揭示 +1;
   });
 
   it('镜湖花园：建成时拿回弃牌堆顶', () => {
@@ -427,7 +427,7 @@ describe('奇观', () => {
     expect(sc[0].buildings).toBe(6 + 1 + 2 + 3);
     expect(sc[1].marvels).toBe(1 + 2);
     expect(sc[2].marvels).toBe(3);
-    expect(sc[3].marvels).toBe(0);
+    expect(sc[3].marvels).toBe(1);
   });
 
   it('天穹灯塔：五色奖励时补一种颜色', () => {

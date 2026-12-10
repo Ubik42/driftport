@@ -16,7 +16,7 @@ export function buildingName(defId: string): string {
 
 const REASON: Record<string, string> = {
   basic: '基础行动', income: '颜色收入', cartographer: '织图师', mistwalker: '雾行者', oracle: '风祭司',
-  engineer: '营造师', echo_bell: '回声钟楼', wanderer_inn: '旅人客栈', wind_forge: '风之熔炉', mirror_garden: '镜湖花园',
+  engineer: '营造师', harbormaster: '港督', scholar: '学者', echo_bell: '回声钟楼', wanderer_inn: '旅人客栈', wind_forge: '风之熔炉', mirror_garden: '镜湖花园',
 };
 const reasonText = (r: string) => REASON[r] ?? r;
 

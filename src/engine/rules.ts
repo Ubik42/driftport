@@ -275,12 +275,14 @@ function startTurn(ctx: Ctx, p: PlayerState, role: RoleId): void {
   if (role === 'harbormaster') {
     s.keyHolder = p.id;
     emit(ctx, { type: 'keyTaken', player: p.id });
+    if (!silenced) gainGold(ctx, p, 1, 'harbormaster');
   }
   // 3. 回声钟楼。
   if (ROLE_BY_ID[role].order <= 3 && hasMarvel(p, 'echo_bell')) gainGold(ctx, p, 1, 'echo_bell');
   // 4. 回合开始时的角色能力（雾封则无）。
   if (!silenced) {
     if (role === 'engineer') gainGold(ctx, p, 1, 'engineer');
+    if (role === 'scholar') gainGold(ctx, p, 1, 'scholar');
     if (role === 'oracle' && p.hand.length === 0) {
       const got = drawCards(ctx, 1);
       p.hand.push(...got);
@@ -515,7 +517,7 @@ export function applyAction(state: GameState, action: Action): { state: GameStat
       p.hand.push(...kept);
       s.discard.push(...rest);
       emit(ctx, { type: 'kept', player: p.id, count: kept.length });
-      if (t.step === 'cartographerKeep') gainGold(ctx, p, Math.min(2, rest.length), 'cartographer');
+      if (t.step === 'cartographerKeep') gainGold(ctx, p, Math.min(1, rest.length), 'cartographer');
       t.drawn = [];
       t.keepCount = 0;
       t.step = 'main';
@@ -684,6 +686,7 @@ export function scoreGame(s: GameState): ScoreLine[] {
     if (hasMarvel(p, 'drift_dock')) marvels += lowCost;
     if (hasMarvel(p, 'mirror_garden')) marvels += 1;
     if (hasMarvel(p, 'gilded_gate')) marvels += 2;
+    if (hasMarvel(p, 'storm_bastion')) marvels += 1;
     if (hasMarvel(p, 'sunken_vault')) marvels += Math.min(3, Math.floor(p.gold / 3));
     return {
       player: p.id,

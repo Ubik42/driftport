@@ -21,7 +21,7 @@ export const ROLES: RoleDef[] = [
     order: 3,
     name: '织图师',
     nameEn: 'Cartographer',
-    text: '二选一：(a) 抽 3 张牌，保留任意张，其余弃掉，每弃 1 张得 1 金（最多 2 金）；(b) 与另一名有手牌的玩家各交出 1 张随机手牌互换。',
+    text: '二选一：(a) 抽 3 张牌，保留任意张，其余弃掉，弃牌时得 1 金（最多 1 金）；(b) 与另一名有手牌的玩家各交出 1 张随机手牌互换。',
   },
   {
     id: 'harbormaster',
@@ -29,7 +29,7 @@ export const ROLES: RoleDef[] = [
     name: '港督',
     nameEn: 'Harbormaster',
     suit: 'trade',
-    text: '揭示时立即拿取潮汐钥匙（被雾封也拿）。颜色收入：每座商埠 +1 金。',
+    text: '揭示时立即拿取潮汐钥匙（被雾封也拿），并获得 1 金。颜色收入：每座商埠 +1 金。',
   },
   {
     id: 'oracle',
@@ -45,7 +45,7 @@ export const ROLES: RoleDef[] = [
     name: '学者',
     nameEn: 'Scholar',
     suit: 'academy',
-    text: '颜色收入：每座星学抽 1 张牌。基础行动选"抽牌"时改为抽 3 留 2。',
+    text: '回合开始时获得 1 金。颜色收入：每座星学抽 1 张牌。基础行动选"抽牌"时改为抽 3 留 2。',
   },
   {
     id: 'engineer',
