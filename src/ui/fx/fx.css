@@ -1,0 +1,332 @@
+/* 动效覆盖层样式。所有精灵 left/top 固定为 0，位置只由 transform 决定。 */
+.dpfx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.dpfx-stage {
+  position: absolute;
+  inset: 0;
+}
+.dpfx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+/* 金币 */
+.dpfx-coin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff6cf 0 12%, #f2d28a 28%, #e9b949 55%, #8a6420 100%);
+  box-shadow: 0 0 0 1px #7a5518 inset, 0 0 10px rgba(242, 210, 138, 0.75), 0 3px 4px rgba(0, 0, 0, 0.45);
+}
+.dpfx-coin > i {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(122, 85, 24, 0.7);
+}
+
+/* 卡背 */
+.dpfx-back {
+  width: 28px;
+  height: 39px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(242, 210, 138, 0.55) 0 3px, transparent 4px),
+    repeating-linear-gradient(135deg, rgba(201, 154, 75, 0.16) 0 2px, transparent 2px 5px),
+    radial-gradient(ellipse at 50% 40%, #24306a, #0b1230 75%);
+  border: 1.5px solid #c99a4b;
+  box-shadow: 0 0 0 2px rgba(11, 18, 48, 0.9) inset, 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+.dpfx-back > i {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(242, 210, 138, 0.45);
+  border-radius: 2px;
+}
+
+/* 钥匙 */
+.dpfx-key {
+  filter: drop-shadow(0 0 8px rgba(242, 210, 138, 0.9));
+}
+.dpfx-key svg {
+  display: block;
+}
+
+/* 粒子 */
+.dpfx-spark {
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, #fff 0 18%, var(--c) 40%, transparent 70%);
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.dpfx-ring {
+  border-radius: 50%;
+  border: var(--w, 3px) solid var(--c);
+  box-shadow: 0 0 14px var(--c), inset 0 0 10px var(--c);
+}
+.dpfx-glow {
+  border: 2px solid var(--c);
+  box-shadow: 0 0 18px 4px var(--c), inset 0 0 14px var(--c);
+}
+.dpfx-rays {
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--c) 70%, transparent) 0 6deg, transparent 6deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%);
+  mask: radial-gradient(circle, #000 18%, transparent 68%);
+  mix-blend-mode: screen;
+}
+.dpfx-impact {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 8%, var(--c) 30%, transparent 68%);
+  mix-blend-mode: screen;
+}
+.dpfx-dust {
+  width: 30px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(214, 196, 160, 0.75), rgba(170, 150, 120, 0.3) 50%, transparent 72%);
+}
+.dpfx-fog {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(205, 185, 245, 0.85), rgba(150, 120, 220, 0.45) 40%, rgba(120, 90, 200, 0) 70%);
+  filter: blur(3px);
+}
+.dpfx-fog-core {
+  background: radial-gradient(circle, rgba(225, 210, 255, 0.9), rgba(165, 139, 224, 0.5) 45%, rgba(120, 90, 200, 0) 70%);
+}
+.dpfx-shard {
+  width: 16px;
+  height: 20px;
+  background: linear-gradient(160deg, #f6ecd2, var(--c) 55%, #3a2418);
+  box-shadow: 0 0 6px rgba(226, 85, 63, 0.6);
+}
+.dpfx-shard-0 {
+  clip-path: polygon(0 0, 100% 20%, 60% 100%);
+}
+.dpfx-shard-1 {
+  clip-path: polygon(10% 10%, 100% 0, 80% 90%, 0 70%);
+}
+.dpfx-shard-2 {
+  clip-path: polygon(50% 0, 100% 100%, 0 80%);
+}
+.dpfx-xmark {
+  font: 900 34px/1 var(--serif, serif);
+  color: #e2553f;
+  text-shadow: 0 0 12px rgba(226, 85, 63, 0.8);
+}
+
+/* 印记 */
+.dpfx-stamp,
+.dpfx-mark-seal {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2.5px double #c33a2b;
+  background: radial-gradient(circle, rgba(226, 85, 63, 0.25), rgba(140, 30, 20, 0.15));
+  color: #e2553f;
+  font: 900 20px/1 "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  text-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 10px rgba(226, 85, 63, 0.45);
+}
+.dpfx-mark-seal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  border-width: 2px;
+  opacity: 0.92;
+}
+.dpfx-mark-fog {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(165, 139, 224, 0.55);
+  background: radial-gradient(circle, transparent 48%, rgba(165, 139, 224, 0.28) 62%, transparent 74%);
+  box-shadow: 0 0 16px rgba(165, 139, 224, 0.5), inset 0 0 12px rgba(165, 139, 224, 0.45);
+  animation: dpfx-fog-breathe 3.2s ease-in-out infinite;
+}
+@keyframes dpfx-fog-breathe {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 飘字 */
+.dpfx-float {
+  white-space: nowrap;
+  font: 800 15px/1 "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 #000, 0 0 8px rgba(0, 0, 0, 0.9);
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: rgba(7, 11, 26, 0.55);
+}
+.dpfx-float-gain {
+  color: #f2d28a;
+}
+.dpfx-float-loss {
+  color: #ff9b85;
+}
+.dpfx-float-card {
+  color: #bcd4ff;
+}
+.dpfx-float-info {
+  color: #efe2c4;
+}
+
+/* 横幅 */
+.dpfx-banner {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 70px 12px;
+  white-space: nowrap;
+  text-align: center;
+}
+.dpfx-banner-band {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, rgba(14, 21, 48, 0.92) 18%, rgba(24, 34, 74, 0.95) 50%, rgba(14, 21, 48, 0.92) 82%, transparent);
+  border-top: 1px solid rgba(201, 154, 75, 0.7);
+  border-bottom: 1px solid rgba(201, 154, 75, 0.7);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+.dpfx-banner-title {
+  font: 900 34px/1.15 "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: 0.12em;
+  color: #f2d28a;
+  text-shadow: 0 0 1px #7a5518, 0 2px 0 #3a2418, 0 0 18px rgba(233, 185, 73, 0.55);
+}
+.dpfx-banner-sub {
+  font: 600 14px/1.2 "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #b9c4e6;
+  letter-spacing: 0.08em;
+}
+.dpfx-banner-role .dpfx-banner-title {
+  font-size: 28px;
+}
+.dpfx-banner-fog .dpfx-banner-title {
+  font-size: 28px;
+  color: #d9ccff;
+  text-shadow: 0 2px 0 #241a3e, 0 0 18px rgba(165, 139, 224, 0.75);
+}
+.dpfx-banner-gold .dpfx-banner-title {
+  font-size: 40px;
+  color: #fff0b8;
+  text-shadow: 0 2px 0 #5a3c12, 0 0 26px rgba(242, 210, 138, 0.85);
+}
+.dpfx-banner-gold .dpfx-banner-band {
+  background: linear-gradient(90deg, transparent, rgba(58, 36, 24, 0.92) 18%, rgba(90, 60, 18, 0.95) 50%, rgba(58, 36, 24, 0.92) 82%, transparent);
+}
+
+/* 全屏光效 */
+.dpfx-vignette {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--c) 28%, transparent), transparent 55%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(7, 11, 26, 0.55));
+}
+.dpfx-sweep {
+  width: 180px;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 184, 0.55), transparent);
+  filter: blur(10px);
+  mix-blend-mode: screen;
+}
+
+/* React 精灵：角色大卡 */
+.dpfx-rolecard {
+  width: 172px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #c99a4b;
+  background: linear-gradient(180deg, #18224a, #0e1530);
+  box-shadow: 0 0 0 1px #3a2418, 0 0 42px rgba(233, 185, 73, 0.55), 0 18px 40px rgba(0, 0, 0, 0.6);
+  transform-style: preserve-3d;
+}
+.dpfx-rolecard.is-silenced {
+  border-color: #a58be0;
+  box-shadow: 0 0 0 1px #241a3e, 0 0 42px rgba(165, 139, 224, 0.65), 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+.dpfx-rolecard-art {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: radial-gradient(circle at 50% 40%, rgba(242, 210, 138, 0.18), transparent 70%);
+}
+.dpfx-rolecard-art svg {
+  width: 100%;
+  height: 100%;
+}
+.dpfx-rolecard-name {
+  padding: 8px 6px 10px;
+  text-align: center;
+  font: 800 20px/1 "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  color: #f2d28a;
+  letter-spacing: 0.12em;
+  border-top: 1px solid rgba(201, 154, 75, 0.5);
+}
+.dpfx-rolecard-order {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  border-radius: 50%;
+  border: 1px solid #c99a4b;
+  font-size: 13px;
+  letter-spacing: 0;
+  vertical-align: 2px;
+}
+.dpfx-rolecard.is-mini {
+  width: 84px;
+  border-radius: 8px;
+}
+.dpfx-rolecard.is-mini .dpfx-rolecard-art {
+  padding: 5px;
+}
+.dpfx-rolecard.is-mini .dpfx-rolecard-name {
+  font-size: 12px;
+  padding: 5px 2px 6px;
+  letter-spacing: 0.04em;
+}
+.dpfx-rolecard.is-mini .dpfx-rolecard-order {
+  width: 15px;
+  height: 15px;
+  font-size: 10px;
+  margin-right: 3px;
+  vertical-align: 1px;
+}
+
+/* React 精灵：建筑卡 */
+.dpfx-buildcard {
+  width: 84px;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+.dpfx-buildcard svg {
+  display: block;
+}

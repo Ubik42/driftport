@@ -1,125 +1,143 @@
-// 事件驱动的覆盖层动画：金币飞入、建造、角色翻开、雾封、征调。
-import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { RolePortrait } from '../adapters/art';
-import { buildingName } from '../events';
-import { useGame, type Fx } from '../store';
-import { roleInfo } from './Cards';
+// 全屏动效覆盖层（pointer-events: none）。
+// 一次性精灵由 src/ui/fx/director.ts 按事件队列编排；这里提供根节点、React 精灵（角色/建筑卡面）与常驻标记（雾环、掮客印记）。
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { RoleId } from '../../engine/types';
+import { CardFrame } from '../../art';
+import { audio } from '../../audio';
+import { BuildingArt, RolePortrait } from '../adapters/art';
+import { getBuildingDef, ROLE_BY_ID } from '../adapters/engine';
+import { clockBox, type Box } from '../fx/anchors';
+import { reactSpriteStore, removeReactSprite, setFxRoot, type ReactSprite } from '../fx/stage';
+import { useGame } from '../store';
+import '../fx/fx.css';
 
-function centerOf(sel: string): { x: number; y: number } | null {
-  const el = document.querySelector(sel);
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+function SpriteView({ s }: { s: ReactSprite }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let alive = true;
+    let anims: Animation[] = [];
+    const done = () => {
+      if (alive) removeReactSprite(s.id);
+    };
+    try {
+      anims = s.play(el);
+    } catch {
+      anims = [];
+    }
+    if (!anims.length) done();
+    else Promise.all(anims.map((a) => a.finished)).then(done, done);
+    const maxMs = anims.reduce((m, a) => Math.max(m, Number(a.effect?.getComputedTiming().endTime ?? 0)), 0);
+    const t = setTimeout(done, maxMs + 800);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+      anims.forEach((a) => a.cancel());
+    };
+  }, [s]);
+
+  if (s.kind === 'role' || s.kind === 'roleMini') {
+    const r = ROLE_BY_ID[s.role];
+    return (
+      <div ref={ref} className={`dpfx dpfx-rolecard${s.kind === 'roleMini' ? ' is-mini' : ''}${s.kind === 'role' && s.silenced ? ' is-silenced' : ''}`}>
+        <div className="dpfx-rolecard-art">
+          <RolePortrait role={s.role} silenced={s.kind === 'role' && s.silenced} />
+        </div>
+        <div className="dpfx-rolecard-name">
+          <span className="dpfx-rolecard-order">{r?.order ?? ''}</span>
+          {r?.name ?? s.role}
+        </div>
+      </div>
+    );
+  }
+  let def: ReturnType<typeof getBuildingDef> | null = null;
+  try {
+    def = getBuildingDef(s.defId);
+  } catch {
+    def = null;
+  }
+  return (
+    <div ref={ref} className="dpfx dpfx-buildcard">
+      <CardFrame suit={def?.suit ?? 'trade'} cost={def?.cost ?? 0} name={def?.name ?? s.defId} width={84}>
+        <BuildingArt defId={s.defId} />
+      </CardFrame>
+    </div>
+  );
 }
 
-function FxItem({ fx, speed }: { fx: Fx; speed: number }) {
-  const dropFx = useGame((s) => s.dropFx);
-  const [pos, setPos] = useState<{ from: { x: number; y: number }; to: { x: number; y: number } } | null>(null);
-  const dur = Math.max(0.35, 1.1 / speed);
-
-  useLayoutEffect(() => {
-    let from: { x: number; y: number } | null = null;
-    let to: { x: number; y: number } | null = null;
-    const bank = centerOf('[data-anchor="bank"]') ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    if (fx.kind === 'coin') {
-      to = centerOf(`[data-seat="${fx.player}"]`);
-      from = fx.from != null ? centerOf(`[data-seat="${fx.from}"]`) : bank;
-    } else if (fx.kind === 'build' || fx.kind === 'seize') {
-      to = centerOf(`[data-seat="${fx.player}"]`);
-      from = to;
-    } else if (fx.kind === 'reveal') {
-      from = to = bank;
-    } else if (fx.kind === 'fog') {
-      from = to = centerOf(`[data-role-slot="${fx.role}"]`) ?? bank;
-    }
-    if (from && to) setPos({ from, to });
-    else dropFx(fx.id);
-  }, [fx, dropFx]);
-
+/** 每 300ms 重新测量锚点（布局可能变化），值不变时不触发渲染。 */
+function useClockBox(role: RoleId | null): Box | null {
+  const [box, setBox] = useState<Box | null>(null);
   useEffect(() => {
-    const t = setTimeout(() => dropFx(fx.id), dur * 1000 + 400);
-    return () => clearTimeout(t);
-  }, [fx.id, dur, dropFx]);
+    if (!role) return;
+    let last = '';
+    const measure = () => {
+      const b = clockBox(role);
+      const key = b ? `${Math.round(b.x)},${Math.round(b.y)},${Math.round(b.w)}` : '';
+      if (key !== last) {
+        last = key;
+        setBox(b);
+      }
+    };
+    measure();
+    const id = setInterval(measure, 300);
+    window.addEventListener('resize', measure);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('resize', measure);
+    };
+  }, [role]);
+  return role ? box : null;
+}
 
-  if (!pos) return null;
-  const { from, to } = pos;
-  switch (fx.kind) {
-    case 'coin':
-      return (
-        <>
-          {Array.from({ length: Math.min(fx.amount, 4) }).map((_, i) => (
-            <motion.div
-              key={i}
-              className="fx-coin"
-              initial={{ x: from.x, y: from.y, opacity: 0, scale: 0.6 }}
-              animate={{ x: [from.x, (from.x + to.x) / 2, to.x], y: [from.y, Math.min(from.y, to.y) - 60, to.y], opacity: [0, 1, 1, 0], scale: [0.6, 1, 0.8] }}
-              transition={{ duration: dur, delay: i * 0.08, ease: 'easeInOut' }}
-            />
-          ))}
-          <motion.div className="fx-float" initial={{ x: to.x, y: to.y, opacity: 0 }} animate={{ y: to.y - 40, opacity: [0, 1, 0] }} transition={{ duration: dur + 0.3, delay: dur * 0.6 }}>
-            +{fx.amount} 金
-          </motion.div>
-        </>
-      );
-    case 'build':
-      return (
-        <motion.div className="fx-build" initial={{ x: to.x, y: to.y - 80, opacity: 0, scale: 1.4 }} animate={{ y: to.y - 20, opacity: [0, 1, 1, 0], scale: 1 }} transition={{ duration: dur * 1.3 }}>
-          建造 · {buildingName(fx.defId)}
-        </motion.div>
-      );
-    case 'seize':
-      return (
-        <motion.div className="fx-seize" initial={{ x: to.x, y: to.y, opacity: 0, scale: 0.6 }} animate={{ opacity: [0, 1, 1, 0], scale: [0.6, 1.1, 1] }} transition={{ duration: dur * 1.4 }}>
-          征调！{buildingName(fx.defId)}
-        </motion.div>
-      );
-    case 'reveal': {
-      const info = roleInfo(fx.role);
-      return (
-        <motion.div
-          className="fx-reveal"
-          style={{ left: to.x, top: to.y }}
-          initial={{ rotateY: 180, opacity: 0, scale: 0.7 }}
-          animate={{ rotateY: 0, opacity: [0, 1, 1, 0], scale: [0.7, 1, 1, 0.9] }}
-          transition={{ duration: dur * 1.4, times: [0, 0.25, 0.8, 1] }}
-        >
-          <div className="fx-reveal-art">
-            <RolePortrait role={fx.role} />
-          </div>
-          <div className="fx-reveal-name">
-            {info.order}·{info.name}
-          </div>
-        </motion.div>
-      );
-    }
-    case 'fog':
-      return (
-        <motion.div
-          className="fx-fog"
-          style={{ left: to.x, top: to.y }}
-          initial={{ opacity: 0, scale: 0.4 }}
-          animate={{ opacity: [0, 0.95, 0.8, 0], scale: [0.4, 1.6, 2.2, 2.6] }}
-          transition={{ duration: dur * 1.8 }}
+/** 常驻标记：被雾封角色的雾环、掮客点名角色的印记。 */
+function PersistentMarks() {
+  const phase = useGame((s) => s.game?.phase);
+  const silenced = useGame((s) => (s.game?.phase === 'action' ? s.game.silencedRole : null));
+  const marked = useGame((s) => (s.game?.phase === 'action' ? s.game.brokerTarget : null));
+  const fogBox = useClockBox(silenced ?? null);
+  const markBox = useClockBox(marked ?? null);
+  if (phase !== 'action') return null;
+  return (
+    <>
+      {fogBox && (
+        <div
+          className="dpfx-mark-fog"
+          style={{ transform: `translate(${fogBox.x}px, ${fogBox.y}px) translate(-50%, -50%)`, width: Math.max(56, fogBox.w * 1.5), height: Math.max(56, fogBox.w * 1.5) }}
         />
-      );
-  }
+      )}
+      {markBox && (
+        <div className="dpfx-mark-seal" style={{ transform: `translate(${markBox.right - 6}px, ${markBox.top + 6}px) translate(-50%, -50%) rotate(-12deg)` }}>
+          <b>印</b>
+        </div>
+      )}
+    </>
+  );
 }
 
 export function FxLayer() {
-  const fx = useGame((s) => s.fx);
-  const speed = useGame((s) => s.speed);
-  const dropFx = useGame((s) => s.dropFx);
-  const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const sprites = useSyncExternalStore(reactSpriteStore.subscribe, reactSpriteStore.get, reactSpriteStore.get);
+
+  useLayoutEffect(() => {
+    setFxRoot(rootRef.current);
+    return () => setFxRoot(null);
+  }, []);
+
   useEffect(() => {
-    if (reduce) fx.forEach((f) => dropFx(f.id));
-  }, [reduce, fx, dropFx]);
-  if (reduce) return null;
+    audio.setAmbientActive(true);
+    return () => audio.setAmbientActive(false);
+  }, []);
+
   return (
-    <div className="fx-layer" aria-hidden>
-      {fx.map((f) => (
-        <FxItem key={f.id} fx={f} speed={speed} />
+    <div className="dpfx-layer" aria-hidden>
+      <PersistentMarks />
+      {sprites.map((s) => (
+        <SpriteView key={s.id} s={s} />
       ))}
+      {/* 命令式精灵容器：不放 React 子节点 */}
+      <div ref={rootRef} className="dpfx-stage" />
     </div>
   );
 }

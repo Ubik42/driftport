@@ -1,6 +1,6 @@
 // 对局状态 store：持有 GameState，负责人类/AI 行动推进、日志、动画与台词。
 import { create } from 'zustand';
-import type { Action, GameEvent, GameState, PlayerId, RoleId } from '../engine/types';
+import type { Action, GameEvent, GameState, PlayerId } from '../engine/types';
 import type { Persona } from '../content/types';
 import { applyAction, createGame, getLegalActions, getPending, getView, getBuildingDef } from './adapters/engine';
 import { createBot, chooseLine, type BotLike } from './adapters/ai';
@@ -9,6 +9,7 @@ import { PERSONAS, personaById } from './adapters/content';
 import { llmLine } from './adapters/llm';
 import { formatEvent, lineCues } from './events';
 import type { Difficulty } from './labels';
+import { enqueueFx, fxBusyMs, resetFx } from './fx/director';
 
 export type Screen = 'menu' | 'rules' | 'game';
 
@@ -36,13 +37,6 @@ export interface Bubble {
   ms: number;
 }
 
-export type Fx =
-  | { id: number; kind: 'coin'; player: PlayerId; amount: number; from?: PlayerId }
-  | { id: number; kind: 'build'; player: PlayerId; defId: string }
-  | { id: number; kind: 'reveal'; player: PlayerId | null; role: RoleId }
-  | { id: number; kind: 'fog'; role: RoleId }
-  | { id: number; kind: 'seize'; player: PlayerId; defId: string };
-
 interface Store {
   screen: Screen;
   setup: Setup;
@@ -52,7 +46,6 @@ interface Store {
   bots: (BotLike | null)[];
   log: LogEntry[];
   bubbles: Record<number, Bubble>;
-  fx: Fx[];
   speed: number;
   paused: boolean;
   showThoughts: boolean;
@@ -72,11 +65,13 @@ interface Store {
   setPaused(v: boolean): void;
   setShowThoughts(v: boolean): void;
   setSettingsOpen(v: boolean): void;
-  dropFx(id: number): void;
   dropBubble(player: PlayerId, id: number): void;
 }
 
 let seq = 1;
+let aiRetry: ReturnType<typeof setTimeout> | undefined;
+let aiWaitFor: GameState | null = null;
+let aiWaitSince = 0;
 const nid = () => seq++;
 
 export function randomSeed() {
@@ -126,33 +121,14 @@ function makeStore() {
     }
     const { state, events } = res;
     const newLog: LogEntry[] = [];
-    const fx: Fx[] = [];
     const fresh: number[] = [];
     for (const ev of events) {
       const f = formatEvent(ev, state, humanId);
       if (f) newLog.push({ id: nid(), round: state.round, ...f });
-      switch (ev.type) {
-        case 'gold':
-          if (ev.amount > 0) fx.push({ id: nid(), kind: 'coin', player: ev.player, amount: ev.amount });
-          break;
-        case 'brokerPaid':
-          if (ev.amount > 0) fx.push({ id: nid(), kind: 'coin', player: ev.to, amount: ev.amount, from: ev.from });
-          break;
-        case 'built':
-          fresh.push(ev.card.uid);
-          fx.push({ id: nid(), kind: 'build', player: ev.player, defId: ev.card.defId });
-          break;
-        case 'roleCalled':
-          if (ev.player != null) fx.push({ id: nid(), kind: 'reveal', player: ev.player, role: ev.role });
-          break;
-        case 'silenced':
-          fx.push({ id: nid(), kind: 'fog', role: ev.target });
-          break;
-        case 'seized':
-          fx.push({ id: nid(), kind: 'seize', player: ev.target, defId: ev.card.defId });
-          break;
-      }
+      if (ev.type === 'built') fresh.push(ev.card.uid);
     }
+    // 动效与音效：须在 set 之前调用，以便捕获即将消失的 DOM 位置
+    enqueueFx({ events, prev: game, next: state, me: humanId, speed: get().speed, immediate: humanId != null && action.player === humanId });
     const bubbles = { ...get().bubbles };
     const speed = get().speed;
     if (thought && get().showThoughts && action.player !== humanId) {
@@ -161,7 +137,6 @@ function makeStore() {
     set((st) => ({
       game: state,
       log: [...st.log, ...newLog].slice(-400),
-      fx: [...st.fx, ...fx].slice(-30),
       freshUids: fresh.length ? fresh : st.freshUids,
       bubbles,
     }));
@@ -204,7 +179,6 @@ function makeStore() {
     bots: [],
     log: [],
     bubbles: {},
-    fx: [],
     speed: 1,
     paused: false,
     showThoughts: false,
@@ -235,7 +209,9 @@ function makeStore() {
         const f = formatEvent(ev, game, humanId);
         if (f) log.push({ id: nid(), round: game.round, ...f });
       }
-      set({ setup, screen: 'game', game, humanId, personas, bots, log, bubbles: {}, fx: [], paused: false, freshUids: [] });
+      resetFx();
+      set({ setup, screen: 'game', game, humanId, personas, bots, log, bubbles: {}, paused: false, freshUids: [] });
+      enqueueFx({ events: game.log, prev: game, next: game, me: humanId, speed: get().speed });
       speak(personas.map((_, i) => ({ player: i, trigger: 'gameStart' as const, vars: {}, weight: 0.6 })));
     },
 
@@ -244,7 +220,10 @@ function makeStore() {
       get().startGame(setup);
     },
 
-    toMenu: () => set({ screen: 'menu', game: null, bubbles: {}, fx: [] }),
+    toMenu: () => {
+      resetFx();
+      set({ screen: 'menu', game: null, bubbles: {} });
+    },
 
     act(action) {
       const { game, humanId } = get();
@@ -260,6 +239,19 @@ function makeStore() {
     aiStep() {
       const { game, humanId, bots } = get();
       if (!game) return;
+      // 等待排队中的动画主节拍播完（最多 3 秒），让 AI 节奏与动效对齐
+      if (aiWaitFor !== game) { aiWaitFor = game; aiWaitSince = performance.now(); }
+      const busy = performance.now() - aiWaitSince > 3000 ? 0 : Math.min(3000, fxBusyMs());
+      if (busy > 40) {
+        const manual = get().paused;
+        clearTimeout(aiRetry);
+        aiRetry = setTimeout(() => {
+          const st = get();
+          if (st.game !== game || (!manual && st.paused)) return;
+          st.aiStep();
+        }, busy);
+        return;
+      }
       const pend = getPending(game);
       if (!pend || pend.player === humanId) return;
       const bot = bots[pend.player];
@@ -291,7 +283,6 @@ function makeStore() {
     setPaused: (paused) => set({ paused }),
     setShowThoughts: (showThoughts) => set({ showThoughts }),
     setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
-    dropFx: (id) => set((st) => ({ fx: st.fx.filter((f) => f.id !== id) })),
     dropBubble: (player, id) =>
       set((st) => {
         if (st.bubbles[player]?.id !== id) return st;
