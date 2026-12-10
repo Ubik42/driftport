@@ -1,0 +1,206 @@
+@import './dp-base.css';
+
+.dp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: radial-gradient(ellipse at center, rgba(7, 11, 26, 0.55), rgba(3, 5, 14, 0.82));
+  backdrop-filter: blur(3px);
+}
+.dp-settings {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(640px, calc(100vh - 32px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(26, 36, 78, 0.97), rgba(10, 14, 34, 0.98));
+  border: 1px solid rgba(201, 154, 75, 0.5);
+  box-shadow: var(--dp-panel-shadow);
+  color: #f1e7cf;
+  font-family: var(--dp-sans);
+  overflow: hidden;
+}
+.dp-settings::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 210, 138, 0.1);
+  pointer-events: none;
+}
+.dp-set-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(201, 154, 75, 0.25);
+  background: linear-gradient(180deg, rgba(58, 36, 24, 0.55), rgba(58, 36, 24, 0.1));
+}
+.dp-set-head h2 {
+  margin: 0;
+  font: 800 22px/1.2 var(--dp-serif);
+  letter-spacing: 0.4em;
+  color: var(--dp-brass-hi);
+}
+.dp-set-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 154, 75, 0.4);
+  background: rgba(7, 11, 26, 0.5);
+  color: var(--dp-brass-hi);
+  cursor: pointer;
+}
+.dp-set-close:hover {
+  border-color: var(--dp-brass-hi);
+}
+.dp-set-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 170px 1fr;
+}
+.dp-set-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 10px;
+  border-right: 1px solid rgba(201, 154, 75, 0.18);
+  background: rgba(7, 11, 26, 0.3);
+}
+.dp-set-tabs button {
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 0;
+  background: none;
+  color: rgba(214, 222, 245, 0.75);
+  font: 600 14px var(--dp-sans);
+  cursor: pointer;
+  position: relative;
+}
+.dp-set-tabs button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+.dp-set-tabs button.is-on {
+  color: var(--dp-brass-hi);
+  background: linear-gradient(90deg, rgba(201, 154, 75, 0.22), transparent);
+}
+.dp-set-tabs button.is-on::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--dp-gold);
+}
+.dp-set-pane {
+  overflow: auto;
+  padding: 10px 22px 20px;
+  min-height: 300px;
+}
+.dp-set-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(185, 196, 230, 0.08);
+}
+.dp-set-text {
+  flex: 1;
+  min-width: 0;
+}
+.dp-set-title {
+  font: 600 15px/1.4 var(--dp-sans);
+  color: #f6ecd3;
+}
+.dp-set-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(185, 196, 230, 0.72);
+}
+.dp-set-ctrl {
+  flex: none;
+}
+.dp-range-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 240px;
+}
+.dp-range-val {
+  width: 2.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--dp-brass-hi);
+  font-size: 13px;
+}
+.dp-set-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  font-size: 12px;
+}
+.dp-set-btns {
+  display: flex;
+  gap: 8px;
+}
+.dp-set-note {
+  font-size: 13px;
+  color: var(--dp-brass-hi);
+  padding-top: 10px;
+}
+.dp-set-key {
+  padding: 14px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dp-set-key input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(185, 196, 230, 0.25);
+  background: rgba(7, 11, 26, 0.6);
+  color: #f1e7cf;
+  font: 14px ui-monospace, Consolas, monospace;
+}
+.dp-set-key input:focus {
+  outline: none;
+  border-color: var(--dp-brass-hi);
+}
+
+@media (max-width: 620px) {
+  .dp-set-layout {
+    grid-template-columns: 1fr;
+  }
+  .dp-set-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid rgba(201, 154, 75, 0.18);
+    padding: 8px;
+  }
+  .dp-set-tabs button {
+    white-space: nowrap;
+  }
+  .dp-set-tabs button.is-on::before {
+    display: none;
+  }
+  .dp-set-row {
+    flex-wrap: wrap;
+  }
+  .dp-range-wrap {
+    width: 100%;
+  }
+}

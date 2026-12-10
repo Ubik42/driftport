@@ -1,0 +1,230 @@
+/* 菜单/引导/设置/终局共用基础：按钮、开关、滑块、标签。只用 dp- 前缀，避免与布局模块冲突。 */
+:root {
+  --dp-night-0: var(--night-0, #070b1a);
+  --dp-night-1: var(--night-1, #0e1530);
+  --dp-night-2: var(--night-2, #18224a);
+  --dp-brass: var(--brass, #c99a4b);
+  --dp-brass-hi: var(--brass-hi, #f2d28a);
+  --dp-gold: #e9b949;
+  --dp-parch: var(--parchment, #efe2c4);
+  --dp-ink: var(--ink, #2a1d12);
+  --dp-mist: var(--mist, #b9c4e6);
+  --dp-danger: var(--danger, #e2553f);
+  --dp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dp-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --dp-sans: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --dp-glass: linear-gradient(180deg, rgba(24, 34, 74, 0.78), rgba(10, 14, 34, 0.86));
+  --dp-panel-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 2px 0 rgba(242, 210, 138, 0.08) inset;
+}
+
+.dp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 154, 75, 0.45);
+  background: linear-gradient(180deg, rgba(40, 50, 96, 0.9), rgba(18, 24, 54, 0.95));
+  color: #f1e7cf;
+  font: 600 14px/1 var(--dp-sans);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.18s var(--dp-ease),
+    border-color 0.18s,
+    box-shadow 0.18s,
+    background 0.18s;
+}
+.dp-btn:hover:not(:disabled) {
+  border-color: var(--dp-brass-hi);
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(242, 210, 138, 0.08);
+}
+.dp-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.dp-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dp-btn:focus-visible,
+.dp-switch input:focus-visible + .dp-switch-track,
+.dp-entry:focus-visible {
+  outline: 2px solid var(--dp-brass-hi);
+  outline-offset: 2px;
+}
+.dp-btn-ghost {
+  background: rgba(10, 14, 34, 0.35);
+  border-color: rgba(185, 196, 230, 0.25);
+  box-shadow: none;
+}
+.dp-btn-gold {
+  color: #2a1d12;
+  border-color: #f6dc9a;
+  background: linear-gradient(180deg, #f7dc93 0%, #e2b24e 48%, #b9852f 100%);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 -2px 0 rgba(120, 70, 10, 0.35) inset, 0 6px 18px rgba(233, 185, 73, 0.25);
+}
+.dp-btn-gold:hover:not(:disabled) {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 -2px 0 rgba(120, 70, 10, 0.35) inset, 0 8px 26px rgba(233, 185, 73, 0.45);
+}
+.dp-btn-lg {
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 16px;
+  font-family: var(--dp-serif);
+  letter-spacing: 0.12em;
+}
+.dp-muted {
+  color: rgba(185, 196, 230, 0.7);
+}
+
+.dp-field-label {
+  font: 600 12px/1.4 var(--dp-sans);
+  letter-spacing: 0.18em;
+  color: var(--dp-brass);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.dp-field-label em {
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: rgba(185, 196, 230, 0.6);
+  font-weight: 400;
+}
+
+/* 开关 */
+.dp-switch {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+.dp-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.dp-switch-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: rgba(7, 11, 26, 0.8);
+  border: 1px solid rgba(185, 196, 230, 0.3);
+  position: relative;
+  transition: background 0.2s, border-color 0.2s;
+}
+.dp-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3cf, #c99a4b 60%, #7a5420);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.22s var(--dp-ease);
+}
+.dp-switch input:checked + .dp-switch-track {
+  background: linear-gradient(90deg, rgba(201, 154, 75, 0.5), rgba(233, 185, 73, 0.75));
+  border-color: var(--dp-brass-hi);
+}
+.dp-switch input:checked + .dp-switch-track::after {
+  transform: translateX(20px);
+}
+
+/* 滑块 */
+.dp-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+  --v: 50%;
+}
+.dp-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--dp-brass) 0 var(--v), rgba(7, 11, 26, 0.9) var(--v) 100%);
+  border: 1px solid rgba(201, 154, 75, 0.35);
+}
+.dp-range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--dp-brass) 0 var(--v), rgba(7, 11, 26, 0.9) var(--v) 100%);
+  border: 1px solid rgba(201, 154, 75, 0.35);
+}
+.dp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3cf, #c99a4b 60%, #7a5420);
+  border: 1px solid #f2d28a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.dp-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3cf, #c99a4b 60%, #7a5420);
+  border: 1px solid #f2d28a;
+}
+.dp-range:disabled {
+  opacity: 0.4;
+}
+
+/* 分段 */
+.dp-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(7, 11, 26, 0.6);
+  border: 1px solid rgba(201, 154, 75, 0.25);
+}
+.dp-seg button {
+  border: 0;
+  background: transparent;
+  color: rgba(241, 231, 207, 0.7);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font: 600 13px/1 var(--dp-sans);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.18s, color 0.18s;
+}
+.dp-seg button:hover {
+  color: #fff;
+}
+.dp-seg button.is-on {
+  background: linear-gradient(180deg, #f2d28a, #c99a4b);
+  color: #2a1d12;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+kbd.dp-kbd,
+.dp-entry-key {
+  font: 600 11px/1 var(--dp-sans);
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 154, 75, 0.45);
+  color: rgba(242, 210, 138, 0.8);
+  background: rgba(7, 11, 26, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-btn,
+  .dp-switch-track::after {
+    transition: none;
+  }
+}
