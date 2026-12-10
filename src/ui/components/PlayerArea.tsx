@@ -68,6 +68,7 @@ export function PlayerArea({ s, me, onPicker }: Props) {
               className={`btn${c.key === 'endTurn' ? ' btn-gold' : c.picker ? ' btn-teal' : ''}`}
               disabled={!c.enabled}
               title={c.enabled ? (c.hotkey ? `快捷键 ${c.hotkey}` : c.label) : c.reason}
+              aria-label={c.enabled ? c.label : `${c.label}（${c.reason ?? '不可用'}）`}
               onClick={() => run(c)}
             >
               {c.label}

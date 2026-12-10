@@ -111,6 +111,7 @@ export function RoleCard({ role, size = 'large', muted, note, onClick }: RoleCar
       style={{ ['--suit' as string]: color }}
       onClick={onClick}
       disabled={!onClick}
+      aria-label={`${info.order} ${info.name}：${info.text}`}
       whileHover={onClick ? { y: -8, scale: 1.03 } : undefined}
       whileTap={onClick ? { scale: 0.97 } : undefined}
     >
