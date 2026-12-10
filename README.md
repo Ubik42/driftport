@@ -37,6 +37,7 @@ npm install
 npm run dev      # 开发服务器 http://localhost:5173
 npm run build    # 生产构建，输出到 dist/
 npx vitest run   # 引擎与 AI 测试
+npm run deploy   # 构建并发布到 gh-pages 分支（GitHub Pages）
 ```
 
 AI 对战统计（无界面锦标赛，多线程）：
