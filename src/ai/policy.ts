@@ -62,7 +62,7 @@ export function quickRoleScore(s: GameState, p: PlayerId, r: RoleId): number {
     case 'broker': {
       let mg = 0;
       for (const q of s.players) if (q.id !== p) mg = Math.max(mg, q.gold);
-      v = 0.4 * Math.min(3, mg);
+      v = 0.4 * Math.min(4, mg);
       break;
     }
     case 'cartographer':
@@ -139,7 +139,7 @@ export function fastAction(s: GameState, legal: Action[], rng: Rng, omniscience 
           const h = s.players.find((q) => q.role === r);
           if (!h || h.id === p) return 0;
           if (isSil) return (SILENCE_PRIOR[r] ?? 0.5) + 0.3 * incomeCountState(s, h.id, r) + 0.05 * cityPoints(pubFromState(s, h.id));
-          return Math.min(3, h.gold) + 0.2;
+          return Math.min(4, h.gold) + 0.2;
         }
         if (s.players[p].role === r) return 0;
         return (SILENCE_PRIOR[r] ?? 0.5) * (0.5 + rng());

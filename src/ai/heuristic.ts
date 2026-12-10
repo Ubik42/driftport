@@ -197,7 +197,7 @@ export function evaluatePicks(view: PlayerView, legal: Action[], ctx: BotContext
     }
     if (ROLE_ORDER[r] >= 3) {
       const q = Math.min(0.6, 0.12 + (myGold >= maxOppGold ? 0.15 : 0) + (r === myTop ? 0.08 : 0));
-      risk += pBroker * q * Math.min(3, myGold) * 0.35 * style.value.goldMul;
+      risk += pBroker * q * Math.min(4, myGold) * 0.35 * style.value.goldMul;
     }
     if (r !== 'oracle' && r !== 'warden') risk += pWarden * pTargetMe * exposure * 0.8;
     risk *= style.riskAversion;
@@ -308,7 +308,7 @@ export function evaluateAnnounce(view: PlayerView, legal: Action[], ctx: BotCont
         v += pr * Math.max(0.1, e.value - e.silenced) * board.tw(p);
       } else {
         const gold = view.opponents.find((o) => o.id === p)?.gold ?? 0;
-        v += pr * Math.min(3, gold) * (0.35 * style.value.goldMul + 0.3 * style.kappa * board.tw(p));
+        v += pr * Math.min(4, gold) * (0.35 * style.value.goldMul + 0.3 * style.kappa * board.tw(p));
       }
     }
     return { action: a, role: x, score: v, guess: bestP, guessProb: bestPr };

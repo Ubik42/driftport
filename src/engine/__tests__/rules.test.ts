@@ -108,7 +108,7 @@ describe('角色', () => {
     expect(s.players[2].gold).toBe(7);
   });
 
-  it('掮客：目标揭示时立即付 min(3, 金币)，雾封目标不可选', () => {
+  it('掮客：目标揭示时立即付 min(4, 金币)，雾封目标不可选', () => {
     let s = setupAction({
       roles: ['broker', 'oracle', 'scholar', 'warden'],
       gold: [0, 5, 1, 0],
@@ -118,8 +118,8 @@ describe('角色', () => {
     s = act(s, { type: 'takeGold', player: 0 });
     s = act(s, { type: 'endTurn', player: 0 });
     expect(s.turn!.role).toBe('oracle');
-    expect(s.players[1].gold).toBe(2);
-    expect(s.players[0].gold).toBe(5);
+    expect(s.players[1].gold).toBe(1);
+    expect(s.players[0].gold).toBe(6);
 
     let s2 = setupAction({ roles: ['broker', 'oracle', 'scholar', 'warden'], gold: [0, 5, 1, 0] });
     s2 = act(s2, { type: 'announceBroker', player: 0, target: 'scholar' });
@@ -343,16 +343,16 @@ describe('奇观', () => {
     expect(s.players[0].gold).toBe(3);
   });
 
-  it('星图档案馆：抽牌多 1 张（学者为抽 4 留 2）', () => {
+  it('星图档案馆：抽牌多抽 1 多留 1（学者为抽 4 留 3）', () => {
     let s = setupAction({ roles: ['oracle', 'scholar', 'engineer', 'warden'], cities: [['star_archive'], [], [], []] });
     s = act(s, { type: 'drawCards', player: 0 });
     expect(s.turn!.drawn.length).toBe(3);
-    expect(s.turn!.keepCount).toBe(1);
+    expect(s.turn!.keepCount).toBe(2);
     let t = setupAction({ roles: ['oracle', 'scholar', 'engineer', 'warden'], cities: [[], ['star_archive'], [], []] });
     t = autoUntil(t, 1);
     t = act(t, { type: 'drawCards', player: 1 });
     expect(t.turn!.drawn.length).toBe(4);
-    expect(getLegalActions(t, 1).length).toBe(6);
+    expect(getLegalActions(t, 1).length).toBe(4);
   });
 
   it('回声钟楼：钟序 ≤3 回合开始 +1 金', () => {
@@ -376,12 +376,12 @@ describe('奇观', () => {
     expect(s.players[0].gold).toBe(2);
   });
 
-  it('风之熔炉：付 2 金抽 3，每回合一次', () => {
+  it('风之熔炉：付 1 金抽 3，每回合一次', () => {
     let s = setupAction({ roles: ['oracle', 'scholar', 'engineer', 'warden'], cities: [['wind_forge'], [], [], []], gold: [0, 0, 0, 0] });
     const h = s.players[0].hand.length;
     s = act(s, { type: 'takeGold', player: 0 });
     s = act(s, { type: 'windForge', player: 0 });
-    expect(s.players[0].gold).toBe(0);
+    expect(s.players[0].gold).toBe(1);
     expect(s.players[0].hand.length).toBe(h + 3);
     expect(types(s, 0)).not.toContain('windForge');
   });

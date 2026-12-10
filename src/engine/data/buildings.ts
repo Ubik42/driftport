@@ -30,15 +30,15 @@ const REGULAR: BuildingDef[] = [
 
 // 奇观 12 张（每种 1 张）。
 const MARVELS: BuildingDef[] = [
-  { id: 'sky_lighthouse', marvel: 'sky_lighthouse', name: '天穹灯塔', nameEn: 'Sky Lighthouse', suit: 'marvel', cost: 4, copies: 1, text: '计分时视为任意一种颜色（用于五色奖励）；颜色收入时也视为任意色。' },
+  { id: 'sky_lighthouse', marvel: 'sky_lighthouse', name: '天穹灯塔', nameEn: 'Sky Lighthouse', suit: 'marvel', cost: 5, copies: 1, text: '计分时视为任意一种颜色（用于五色奖励）；颜色收入时也视为任意色。' },
   { id: 'cloud_mint', marvel: 'cloud_mint', name: '云铸币厂', nameEn: 'Cloud Mint', suit: 'marvel', cost: 5, copies: 1, text: '你的基础行动"拿 2 金"改为拿 3 金。' },
-  { id: 'star_archive', marvel: 'star_archive', name: '星图档案馆', nameEn: 'Star Chart Archive', suit: 'marvel', cost: 4, copies: 1, text: '你的基础行动"抽牌"时多抽 1 张。' },
+  { id: 'star_archive', marvel: 'star_archive', name: '星图档案馆', nameEn: 'Star Chart Archive', suit: 'marvel', cost: 4, copies: 1, text: '你的基础行动"抽牌"时多抽 1 张并多保留 1 张。' },
   { id: 'storm_bastion', marvel: 'storm_bastion', name: '风暴堡垒', nameEn: 'Storm Bastion', suit: 'marvel', cost: 3, copies: 1, text: '不能被征调。计分 +1。' },
   { id: 'drift_dock', marvel: 'drift_dock', name: '漂流船坞', nameEn: 'Drift Dock', suit: 'marvel', cost: 6, copies: 1, text: '计分时，每拥有 1 座费用 ≤2 的建筑 +1 分。' },
   { id: 'echo_bell', marvel: 'echo_bell', name: '回声钟楼', nameEn: 'Echo Belltower', suit: 'marvel', cost: 4, copies: 1, text: '每轮你的回合开始时，若你的角色钟序 ≤3，+1 金。' },
   { id: 'mirror_garden', marvel: 'mirror_garden', name: '镜湖花园', nameEn: 'Mirrorlake Garden', suit: 'marvel', cost: 5, copies: 1, text: '建成时从弃牌堆顶拿回 1 张牌（若有）。计分 +1。' },
-  { id: 'wind_forge', marvel: 'wind_forge', name: '风之熔炉', nameEn: 'Wind Forge', suit: 'marvel', cost: 5, copies: 1, text: '每回合一次：支付 2 金，抽 3 张牌。' },
-  { id: 'tide_observatory', marvel: 'tide_observatory', name: '潮汐天文台', nameEn: 'Tide Observatory', suit: 'marvel', cost: 3, copies: 1, text: '选角阶段若你持有潮汐钥匙，你可以查看面朝下移除的那张角色。' },
+  { id: 'wind_forge', marvel: 'wind_forge', name: '风之熔炉', nameEn: 'Wind Forge', suit: 'marvel', cost: 5, copies: 1, text: '每回合一次：支付 1 金，抽 3 张牌。' },
+  { id: 'tide_observatory', marvel: 'tide_observatory', name: '潮汐天文台', nameEn: 'Tide Observatory', suit: 'marvel', cost: 3, copies: 1, text: '选角阶段若你持有潮汐钥匙，你可以查看面朝下移除的那张角色。计分 +1。' },
   { id: 'gilded_gate', marvel: 'gilded_gate', name: '镀金之门', nameEn: 'Gilded Gate', suit: 'marvel', cost: 6, copies: 1, text: '计分 +2。' },
   { id: 'wanderer_inn', marvel: 'wanderer_inn', name: '旅人客栈', nameEn: "Wanderer's Inn", suit: 'marvel', cost: 3, copies: 1, text: '每轮结束时若你金币为 0，+1 金。' },
   { id: 'sunken_vault', marvel: 'sunken_vault', name: '沉没金库', nameEn: 'Sunken Vault', suit: 'marvel', cost: 6, copies: 1, text: '游戏结束时每持有 3 金 +1 分（最多 +3）。' },

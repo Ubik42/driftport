@@ -18,7 +18,7 @@ import { ALL_CARDS, BUILDING_BY_ID } from './data/buildings.ts';
 import { randInt, seedToState, shuffleInPlace } from './rng.ts';
 
 export const DEFAULT_TARGET_CITY = 7;
-const BROKER_MAX = 3;
+const BROKER_MAX = 4;
 const SEIZE_MAX_COST = 3;
 
 interface Ctx {
@@ -432,7 +432,7 @@ export function getLegalActions(s: GameState, player: PlayerId): Action[] {
           }
         }
       }
-      if (!t.windForgeUsed && p.gold >= 2 && hasMarvel(p, 'wind_forge')) out.push({ type: 'windForge', player });
+      if (!t.windForgeUsed && p.gold >= 1 && hasMarvel(p, 'wind_forge')) out.push({ type: 'windForge', player });
       out.push({ type: 'endTurn', player });
       return out;
     }
@@ -500,7 +500,7 @@ export function applyAction(state: GameState, action: Action): { state: GameStat
       const got = drawCards(ctx, n);
       t.basicDone = true;
       t.drawn = got;
-      t.keepCount = Math.min(scholar ? 2 : 1, got.length);
+      t.keepCount = Math.min((scholar ? 2 : 1) + (hasMarvel(p, 'star_archive') ? 1 : 0), got.length);
       t.step = got.length > 0 ? 'drawKeep' : 'main';
       emit(ctx, { type: 'drew', player: p.id, count: got.length, reason: 'basic' });
       break;
@@ -602,10 +602,10 @@ export function applyAction(state: GameState, action: Action): { state: GameStat
       break;
     }
     case 'windForge': {
-      if (t.step !== 'main' || t.windForgeUsed || !hasMarvel(p, 'wind_forge') || p.gold < 2) fail('不能使用风之熔炉');
+      if (t.step !== 'main' || t.windForgeUsed || !hasMarvel(p, 'wind_forge') || p.gold < 1) fail('不能使用风之熔炉');
       t.windForgeUsed = true;
-      p.gold -= 2;
-      emit(ctx, { type: 'gold', player: p.id, amount: -2, reason: 'wind_forge' });
+      p.gold -= 1;
+      emit(ctx, { type: 'gold', player: p.id, amount: -1, reason: 'wind_forge' });
       const got = drawCards(ctx, 3);
       p.hand.push(...got);
       emit(ctx, { type: 'drew', player: p.id, count: got.length, reason: 'wind_forge' });
@@ -687,6 +687,7 @@ export function scoreGame(s: GameState): ScoreLine[] {
     if (hasMarvel(p, 'mirror_garden')) marvels += 1;
     if (hasMarvel(p, 'gilded_gate')) marvels += 2;
     if (hasMarvel(p, 'storm_bastion')) marvels += 1;
+    if (hasMarvel(p, 'tide_observatory')) marvels += 1;
     if (hasMarvel(p, 'sunken_vault')) marvels += Math.min(3, Math.floor(p.gold / 3));
     return {
       player: p.id,

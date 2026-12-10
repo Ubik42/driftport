@@ -14,7 +14,7 @@ export const ROLES: RoleDef[] = [
     order: 2,
     name: '掮客',
     nameEn: 'Broker',
-    text: '回合开始时宣告一个钟序 3–8 的角色（不能是被雾封的角色）。该角色持有者揭示时，立刻付给你 min(3, 其当前金币) 金。',
+    text: '回合开始时宣告一个钟序 3–8 的角色（不能是被雾封的角色）。该角色持有者揭示时，立刻付给你 min(4, 其当前金币) 金。',
   },
   {
     id: 'cartographer',

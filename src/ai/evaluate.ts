@@ -174,6 +174,8 @@ export function cityPoints(p: PubPlayer): number {
         pts += 2;
         break;
       case 'mirror_garden':
+      case 'storm_bastion':
+      case 'tide_observatory':
         pts += 1;
         break;
       case 'drift_dock':
@@ -195,6 +197,9 @@ function marvelStaticBonus(c: SCard): number {
       return 2;
     case 'mirror_garden':
       return 1.6;
+    case 'storm_bastion':
+    case 'tide_observatory':
+      return 1;
     case 'drift_dock':
       return 2;
     case 'sunken_vault':
@@ -209,9 +214,9 @@ function marvelOngoing(m: MarvelId | undefined, turns: number): number {
     case 'cloud_mint':
       return 0.45 * turns;
     case 'star_archive':
-      return 0.3 * turns;
+      return 0.45 * turns;
     case 'wind_forge':
-      return 0.35 * turns;
+      return 0.45 * turns;
     case 'echo_bell':
       return 0.2 * turns;
     case 'wanderer_inn':

@@ -167,7 +167,7 @@ function runTurn(
 
   if (role === 'broker' && !silenced && opts.others) {
     const golds = opts.others.filter((o) => o.id !== p.id).map((o) => o.gold).sort((a, b) => b - a);
-    const est = 0.5 * Math.min(3, golds[0] ?? 0) + 0.25 * Math.min(3, golds[1] ?? 0);
+    const est = 0.5 * Math.min(4, golds[0] ?? 0) + 0.25 * Math.min(4, golds[1] ?? 0);
     q.gold += est;
   }
 

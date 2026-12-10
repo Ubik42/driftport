@@ -117,7 +117,7 @@ export const ROLE_QUICKREF: RoleQuickRef[] = [
     id: 'broker',
     order: 2,
     name: '掮客',
-    ability: '宣告一个钟序 3–8 的角色（不能是被雾封的）。其持有者揭示时付给你 min(3, 其金币) 金。',
+    ability: '宣告一个钟序 3–8 的角色（不能是被雾封的）。其持有者揭示时付给你 min(4, 其金币) 金。',
     tip: '点名金币多的人最可能拿的角色。',
   },
   {
@@ -169,15 +169,15 @@ export const ROLE_QUICKREF: RoleQuickRef[] = [
 ];
 
 export const MARVEL_QUICKREF: MarvelQuickRef[] = [
-  { id: 'sky_lighthouse', name: '天穹灯塔', cost: 4, effect: '计分时视为任意一种颜色（用于五色奖励）。' },
+  { id: 'sky_lighthouse', name: '天穹灯塔', cost: 5, effect: '计分时视为任意一种颜色（用于五色奖励）。' },
   { id: 'cloud_mint', name: '云铸币厂', cost: 5, effect: '基础行动"拿 2 金"改为拿 3 金。' },
-  { id: 'star_archive', name: '星图档案馆', cost: 4, effect: '基础行动"抽牌"时多抽 1 张。' },
+  { id: 'star_archive', name: '星图档案馆', cost: 4, effect: '基础行动"抽牌"时多抽 1 张并多保留 1 张。' },
   { id: 'storm_bastion', name: '风暴堡垒', cost: 3, effect: '不能被征调。计分 +1。' },
   { id: 'drift_dock', name: '漂流船坞', cost: 6, effect: '计分时每拥有 1 座费用 ≤2 的建筑 +1 分。' },
   { id: 'echo_bell', name: '回声钟楼', cost: 4, effect: '每轮你的回合开始时，若所持角色钟序 ≤3，+1 金。' },
   { id: 'mirror_garden', name: '镜湖花园', cost: 5, effect: '建成时从弃牌堆顶拿回 1 张牌（若有）。计分 +1。' },
-  { id: 'wind_forge', name: '风之熔炉', cost: 5, effect: '回合中一次：支付 2 金，抽 3 张牌。' },
-  { id: 'tide_observatory', name: '潮汐天文台', cost: 3, effect: '持有钥匙时，选角阶段可先查看面朝下移除的角色。' },
+  { id: 'wind_forge', name: '风之熔炉', cost: 5, effect: '回合中一次：支付 1 金，抽 3 张牌。' },
+  { id: 'tide_observatory', name: '潮汐天文台', cost: 3, effect: '持有钥匙时，选角阶段可先查看面朝下移除的角色。计分 +1。' },
   { id: 'gilded_gate', name: '镀金之门', cost: 6, effect: '计分 +2。' },
   { id: 'wanderer_inn', name: '旅人客栈', cost: 3, effect: '每轮结束时若你金币为 0，+1 金。' },
   { id: 'sunken_vault', name: '沉没金库', cost: 6, effect: '游戏结束时每持有 3 金 +1 分（最多 +3）。' },
