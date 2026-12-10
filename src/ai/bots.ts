@@ -44,7 +44,7 @@ export const SEARCH_TUNING: SearchTuning = {
   searchTurn: true,
   depthHard: 2,
   depthMaster: 3,
-  c: 0.45,
+  c: 0.3,
   priorWeightHard: 0.2,
   priorWeightMaster: 0.12,
   omniscience: 0.35,
