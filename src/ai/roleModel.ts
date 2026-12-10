@@ -43,7 +43,7 @@ function incomeCount(p: PubPlayer, role: RoleId): number {
   const suit = ROLE_SUIT[role];
   if (!suit) return 0;
   let n = 0;
-  for (const c of p.city) if (c.suit === suit || c.marvel === 'sky_lighthouse') n++;
+  for (const c of p.city) if (c.suit === suit) n++;
   return n;
 }
 

@@ -45,7 +45,7 @@ function incomeCountState(s: GameState, p: PlayerId, role: RoleId): number {
   const suit = ROLE_SUIT[role];
   if (!suit) return 0;
   let n = 0;
-  for (const c of s.players[p].city) if (suitOf(c) === suit || c.defId === 'sky_lighthouse') n++;
+  for (const c of s.players[p].city) if (suitOf(c) === suit) n++;
   return n;
 }
 

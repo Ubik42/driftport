@@ -178,7 +178,7 @@ describe('角色', () => {
     expect(types(s, 0)).not.toContain('cartographerDraw');
   });
 
-  it('港督：雾封仍拿钥匙；颜色收入按商埠与灯塔', () => {
+  it('港督：雾封仍拿钥匙；颜色收入只按商埠（灯塔不计）', () => {
     let s = setupAction({
       roles: ['mistwalker', 'harbormaster', 'oracle', 'scholar'],
       cities: [[], ['trade_wharf', 'trade_exchange'], [], []],
@@ -197,7 +197,7 @@ describe('角色', () => {
     expect(t.keyHolder).toBe(0);
     t = act(t, { type: 'takeGold', player: 0 });
     t = act(t, { type: 'collectIncome', player: 0 });
-    expect(t.players[0].gold).toBe(2 + 1 + 3);
+    expect(t.players[0].gold).toBe(2 + 1 + 2);
     expect(types(t, 0)).not.toContain('collectIncome');
   });
 

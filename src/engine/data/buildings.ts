@@ -30,7 +30,7 @@ const REGULAR: BuildingDef[] = [
 
 // 奇观 12 张（每种 1 张）。
 const MARVELS: BuildingDef[] = [
-  { id: 'sky_lighthouse', marvel: 'sky_lighthouse', name: '天穹灯塔', nameEn: 'Sky Lighthouse', suit: 'marvel', cost: 5, copies: 1, text: '计分时视为任意一种颜色（用于五色奖励）；颜色收入时也视为任意色。' },
+  { id: 'sky_lighthouse', marvel: 'sky_lighthouse', name: '天穹灯塔', nameEn: 'Sky Lighthouse', suit: 'marvel', cost: 5, copies: 1, text: '计分时视为任意一种颜色（用于五色奖励）。' },
   { id: 'cloud_mint', marvel: 'cloud_mint', name: '云铸币厂', nameEn: 'Cloud Mint', suit: 'marvel', cost: 5, copies: 1, text: '你的基础行动"拿 2 金"改为拿 3 金。' },
   { id: 'star_archive', marvel: 'star_archive', name: '星图档案馆', nameEn: 'Star Chart Archive', suit: 'marvel', cost: 4, copies: 1, text: '你的基础行动"抽牌"时多抽 1 张并多保留 1 张。' },
   { id: 'storm_bastion', marvel: 'storm_bastion', name: '风暴堡垒', nameEn: 'Storm Bastion', suit: 'marvel', cost: 3, copies: 1, text: '不能被征调。计分 +1。' },

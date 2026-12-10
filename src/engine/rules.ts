@@ -330,7 +330,7 @@ function countSuit(p: PlayerState, suit: Suit): number {
   let n = 0;
   for (const c of p.city) {
     const d = BUILDING_BY_ID[c.defId];
-    if (d.suit === suit || c.defId === 'sky_lighthouse') n++;
+    if (d.suit === suit) n++;
   }
   return n;
 }
